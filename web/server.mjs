@@ -43,6 +43,7 @@ const routes = {
     if (!existsSync(join(root, 'dist/core.js'))) throw new Error('dist/core.js saknas – kör npm run build:core');
     return ['text/javascript; charset=utf-8', read('dist/core.js')];
   },
+  '/icon.png': () => ['image/png', read('web/public/icon.png')],
   '/m': () => ['text/html; charset=utf-8', read('phone/controller.html').toString().replace('__WSPORT__', String(PORT))],
 };
 

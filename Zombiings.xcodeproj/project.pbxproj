@@ -10,9 +10,11 @@
 		05AC6082E78BCBA3F28D6A9E /* controller.html in Resources */ = {isa = PBXBuildFile; fileRef = 1042EFC939ECEBE5BA84B5CF /* controller.html */; };
 		1B37E57FE6AC8A95F8027AC0 /* core.js in Resources */ = {isa = PBXBuildFile; fileRef = A2E4080B8E62A0485348C092 /* core.js */; };
 		4A0ABFC89FAB7803DF14C0D2 /* AudioPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D246734E2AD8D86BEAFEAE7 /* AudioPlayer.swift */; };
+		632E404A2D5A020D5F420ED5 /* icon.png in Resources */ = {isa = PBXBuildFile; fileRef = 260CBCEF5CE69387D3A2D621 /* icon.png */; };
 		ACE2A3030028730C760928E2 /* GameScene.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6573959358EF56CC7A0AD765 /* GameScene.swift */; };
 		BA2DCF8BFB03447DE183BED1 /* CoreBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 84FD18AEE060D5464B172EB9 /* CoreBridge.swift */; };
 		D151EDFFEE12F64D0D7B2D89 /* ControllerServer.swift in Sources */ = {isa = PBXBuildFile; fileRef = EFD0AC190973D2215DE1BE9B /* ControllerServer.swift */; };
+		D222DBBC9C2F0E6823F481EC /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 8313BDB209A4C9B06D139B59 /* Assets.xcassets */; };
 		EBCC4840DEA8325CA6278FB4 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8B9E1BF784FEE87B68F1FB08 /* AppDelegate.swift */; };
 		F00AACF0013FC9C40C243090 /* assets in Resources */ = {isa = PBXBuildFile; fileRef = BEFEF1FCA2F8CA4146B61845 /* assets */; };
 		F2A40583E086967A0B1D51AD /* QRCode.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE5B8661EE256738553A8378 /* QRCode.swift */; };
@@ -22,8 +24,10 @@
 		0D246734E2AD8D86BEAFEAE7 /* AudioPlayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioPlayer.swift; sourceTree = "<group>"; };
 		1042EFC939ECEBE5BA84B5CF /* controller.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = controller.html; sourceTree = "<group>"; };
 		24A39D10C7A156F41F14DEB3 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		260CBCEF5CE69387D3A2D621 /* icon.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = icon.png; sourceTree = "<group>"; };
 		6573959358EF56CC7A0AD765 /* GameScene.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameScene.swift; sourceTree = "<group>"; };
 		768F0E99AE8E7A0AD236C220 /* Zombiings.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Zombiings.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		8313BDB209A4C9B06D139B59 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		84FD18AEE060D5464B172EB9 /* CoreBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoreBridge.swift; sourceTree = "<group>"; };
 		8B9E1BF784FEE87B68F1FB08 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		A2E4080B8E62A0485348C092 /* core.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = core.js; sourceTree = "<group>"; };
@@ -40,6 +44,7 @@
 				ACDB5958C7C15DAC04E44B64 /* AppleTV */,
 				9274FF44FF0641A847C0DD3F /* dist */,
 				7A242A18D1E57482E129FAA1 /* phone */,
+				C59E4E1455E73173E8045BDC /* web */,
 				B58619D312D1ED03836695EE /* Products */,
 			);
 			sourceTree = "<group>";
@@ -64,6 +69,7 @@
 			isa = PBXGroup;
 			children = (
 				8B9E1BF784FEE87B68F1FB08 /* AppDelegate.swift */,
+				8313BDB209A4C9B06D139B59 /* Assets.xcassets */,
 				0D246734E2AD8D86BEAFEAE7 /* AudioPlayer.swift */,
 				EFD0AC190973D2215DE1BE9B /* ControllerServer.swift */,
 				84FD18AEE060D5464B172EB9 /* CoreBridge.swift */,
@@ -80,6 +86,22 @@
 				768F0E99AE8E7A0AD236C220 /* Zombiings.app */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		BAD7503961ADA5CF6F685B6A /* public */ = {
+			isa = PBXGroup;
+			children = (
+				260CBCEF5CE69387D3A2D621 /* icon.png */,
+			);
+			path = public;
+			sourceTree = "<group>";
+		};
+		C59E4E1455E73173E8045BDC /* web */ = {
+			isa = PBXGroup;
+			children = (
+				BAD7503961ADA5CF6F685B6A /* public */,
+			);
+			path = web;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -114,6 +136,7 @@
 				LastUpgradeCheck = 1430;
 				TargetAttributes = {
 					CCD2FCC747187F75F7ED8F7D = {
+						DevelopmentTeam = V783A2L763;
 						ProvisioningStyle = Automatic;
 					};
 				};
@@ -142,9 +165,11 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				D222DBBC9C2F0E6823F481EC /* Assets.xcassets in Resources */,
 				F00AACF0013FC9C40C243090 /* assets in Resources */,
 				05AC6082E78BCBA3F28D6A9E /* controller.html in Resources */,
 				1B37E57FE6AC8A95F8027AC0 /* core.js in Resources */,
+				632E404A2D5A020D5F420ED5 /* icon.png in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -259,6 +284,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = "App Icon & Top Shelf Image";
 				ASSETCATALOG_COMPILER_LAUNCHIMAGE_NAME = LaunchImage;
 				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = V783A2L763;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				INFOPLIST_FILE = AppleTV/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -336,6 +362,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = "App Icon & Top Shelf Image";
 				ASSETCATALOG_COMPILER_LAUNCHIMAGE_NAME = LaunchImage;
 				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = V783A2L763;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				INFOPLIST_FILE = AppleTV/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (

@@ -24,6 +24,8 @@ final class ControllerServer {
         }
         return Data(html.replacingOccurrences(of: "__WSPORT__", with: String(wsPort)).utf8)
     }()
+    /// The icon the phone shows in its tab and on the home screen.
+    private lazy var iconData: Data? = Bundle.main.url(forResource: "icon", withExtension: "png").flatMap { try? Data(contentsOf: $0) }
 
     func start() throws {
         let http = try NWListener(using: .tcp, on: NWEndpoint.Port(rawValue: httpPort)!)
@@ -89,6 +91,10 @@ final class ControllerServer {
             status = "200 OK"
             type = "text/html; charset=utf-8"
             body = pageData
+        } else if route == "/icon.png", let icon = iconData {
+            status = "200 OK"
+            type = "image/png"
+            body = icon
         } else {
             status = "404 Not Found"
             type = "text/plain; charset=utf-8"

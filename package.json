@@ -9,7 +9,8 @@
     "check": "tsc --noEmit",
     "start": "npm run build:core && node web/server.mjs",
     "sim": "esbuild tools/sim.ts --bundle --platform=node --format=esm --outfile=dist/sim.mjs && node dist/sim.mjs",
-    "sfx": "node tools/make-sfx.mjs"
+    "sfx": "node tools/make-sfx.mjs",
+    "icon": "esbuild tools/icon.ts --bundle --platform=node --format=esm --outfile=dist/icon.mjs --log-level=warning && node dist/icon.mjs"
   },
   "dependencies": {
     "qrcode-generator": "^2.0.4",

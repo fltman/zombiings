@@ -74,3 +74,9 @@ Kärnan rör aldrig nätverket själv: skalen skickar in meddelanden och hämtar
 (`drainOutbox`).
 
 Portar: webben använder 47800. Apple TV använder 47800 (sidan) och 47801 (WebSocket).
+
+## Ikoner
+
+`npm run icon` ritar ikonerna med spelets egen pixelgrafik: Apple TV-ikonen i tre lager (natthimmel,
+zombier och titel), Top Shelf-bilderna i `AppleTV/Assets.xcassets`, och `web/public/icon.png` som
+webben och mobilsidan visar som flikikon och hemskärmsikon.

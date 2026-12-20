@@ -256,7 +256,7 @@ export function makeBackground(W: number, H: number, seed: number, moonX = W / 2
   }
 
   // Moon with a soft halo (in a level it sits between the two inner crypts).
-  const mx = moonX, my = 42, mr = 18;
+  const mx = Math.round(moonX), my = 42, mr = 18;
   const moon = rgb(232, 226, 190);
   const craters = [[mx - 6, my - 6, 16], [mx + 6, my + 6, 9], [mx - 2, my + 9, 5], [mx + 9, my - 8, 4]];
   for (let y = my - mr - 3; y <= my + mr + 3; y++) {
