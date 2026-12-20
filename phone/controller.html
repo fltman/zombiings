@@ -24,15 +24,25 @@ input{font:inherit;font-size:24px;padding:14px;border:3px solid #7fcf5a;backgrou
 .plist{list-style:none;padding:0;margin:8px 0;font-size:20px;font-weight:bold}
 .plist li{padding:9px 4px;border-bottom:2px dashed rgba(255,255,255,.12)}
 .plist li span{float:right;font-weight:normal;font-size:15px;opacity:.8;margin-top:3px}
-#pad{flex:1;margin:8px 0;border:3px dashed rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;text-align:center;color:rgba(255,255,255,.35);touch-action:none;line-height:1.6;transition:background .12s}
-#pad.ok{background:rgba(127,207,90,.22)}
-#pad.miss{background:rgba(255,90,80,.16)}
+#grid{flex:1;margin:8px 0;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(4,1fr);gap:5px;touch-action:none}
+.z{display:flex;flex-direction:column;align-items:center;justify-content:center;background:#2a1f45;border:3px solid #3a2d5c;font-weight:bold;line-height:1;gap:4px;transition:background .1s}
+.z .num{font-size:26px}
+.z .st{font-size:12px;letter-spacing:1px;opacity:.85;min-height:12px}
+.z.wait{background:transparent;border-style:dashed;border-color:rgba(255,255,255,.14);color:rgba(255,255,255,.28)}
+.z.gone{background:#1a1230;border-color:#241a3d;color:rgba(255,255,255,.3)}
+.z.saved .st{color:#7fcf5a;opacity:1}
+.z.bomb{background:#5a2430}
+.z.pick{border-color:var(--pc);background:#3d2f62;box-shadow:inset 0 0 0 3px #000;color:#fff}
+.z.pick .num{color:var(--pc);text-shadow:2px 2px 0 #000}
+.z.ok{background:rgba(127,207,90,.45)}
+.z.miss{background:rgba(255,90,80,.35)}
+#hint{text-align:center;font-size:13px;opacity:.6;margin:0 0 6px;min-height:16px}
 #skills{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 .sk{font:inherit;font-weight:bold;font-size:10px;padding:8px 1px 7px;background:#2a1f45;color:#e8e0c8;border:3px solid #3a2d5c;border-radius:0;display:flex;flex-direction:column;align-items:center;gap:3px;touch-action:none}
 .sk .i{font-size:18px;line-height:1}
 .sk .n{font-size:24px;line-height:1}
-.sk.sel{border-color:var(--pc);background:#3d2f62;box-shadow:inset 0 0 0 2px #000}
-.sk.empty{opacity:.35}
+.sk:active,.sk.hit{border-color:var(--pc);background:#3d2f62}
+.sk.empty,.sk.cant{opacity:.3}
 .blink{animation:b 1s steps(2) infinite}
 @keyframes b{50%{opacity:.25}}
 </style>
@@ -62,7 +72,8 @@ input{font:inherit;font-size:24px;padding:14px;border:3px solid #7fcf5a;backgrou
 
 <div id="play" class="screen">
   <div class="top"><span><i class="chip"></i><b id="pName"></b></span><span>RÄDDADE <b id="pSaved">0</b></span><span id="pTime"></span></div>
-  <div id="pad"><div><b>DRA</b> för att flytta siktet<br><b>TRYCK</b> för att ge förmågan<br><small>(eller tryck med ett andra finger)</small></div></div>
+  <div id="grid"></div>
+  <p id="hint">Dra över zombierna för att välja · tryck på en förmåga</p>
   <div id="skills"></div>
 </div>
 
@@ -77,10 +88,14 @@ input{font:inherit;font-size:24px;padding:14px;border:3px solid #7fcf5a;backgrou
 // Phone controller for Zombiings. The same page is handed out by the web server and by the Apple TV app.
 const WSPORT = __WSPORT__; // filled in by the server that hands out this page
 const SKILLS = [["GNAGARE","»"],["GRÄVARE","▼"],["ARMBRO","◢"],["HJÄRNLÖS","■"],["STINKBOMB","✸"]];
-const SENS = 0.55;
+// Zombie grid codes from the host: what each of the player's 20 zombies is doing.
+const ZSTATE = {l:'← GÅR', r:'GÅR →', f:'FALLER', g:'GRÄVER', n:'GNAGER', b:'BYGGER', h:'BLOCK', '*':'BOMB!', S:'✓', X:'✕', '.':''};
+const ACTIVE = 'lrfgnbh*';
+// Which states can take each skill (mirrors canReceive in core/world.ts; '*' hides the state, so the host decides).
+const TAKES = ['lrgb*', 'lrnb*', 'lrgn*', 'lrgnb*', 'lrfgnbh'];
 const $ = id => document.getElementById(id);
 
-let ws = null, sel = 0, lastInv = [0,0,0,0,0];
+let ws = null, lastInv = [0,0,0,0,0], codes = '', picked = 0, dragging = false;
 let joined = sessionStorage.getItem('zjoined') === '1';
 let pid = localStorage.getItem('zpid');
 if (!pid) { pid = Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem('zpid', pid); }
@@ -105,11 +120,13 @@ function handle(m) {
     if (m.retry) setTimeout(() => { if (!joined && $('joinMsg').textContent) doJoin(true); }, 3000);
   }
   else if (m.t === 'ev') feedback(m.e);
+  else if (m.t === 'z') updateGrid(m.z);
 }
 
 function render(s) {
   joined = true; sessionStorage.setItem('zjoined', '1'); $('joinMsg').textContent = '';
   document.documentElement.style.setProperty('--pc', s.color);
+  if (s.phase !== 'playing') codes = '';
   if (s.phase === 'lobby') {
     show('wait');
     $('wName').textContent = s.name; $('wColor').textContent = s.colorName;
@@ -121,8 +138,9 @@ function render(s) {
     $('pName').textContent = s.name;
     $('pSaved').textContent = s.saved || 0;
     const t = s.time || 0; $('pTime').textContent = Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0');
-    if (typeof s.sel === 'number') sel = s.sel;
-    updateSkills(s.inv);
+    if (typeof s.pick === 'number' && !dragging && !codes) picked = s.pick;
+    if (s.inv) lastInv = s.inv;
+    updateGrid(s.z || codes);
   } else if (s.phase === 'results') {
     show('end');
     $('results').innerHTML = (s.results || []).map(r => '<li><i class="chip" style="background:' + r.color + '"></i>' + esc(r.name) + '<span>' + r.saved + ' räddade · ' + r.dead + ' döda</span></li>').join('');
@@ -135,57 +153,88 @@ const skillBtns = SKILLS.map(([name, icon], i) => {
   const b = document.createElement('button');
   b.className = 'sk';
   b.innerHTML = '<span class="i">' + icon + '</span><span class="n">0</span><span>' + name + '</span>';
-  b.addEventListener('pointerdown', e => { e.preventDefault(); sel = i; send({t:'skill', k:i}); updateSkills(); buzz(8); });
+  b.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    send({t:'use', k:i});
+    b.classList.add('hit'); setTimeout(() => b.classList.remove('hit'), 150);
+    wake();
+  });
   $('skills').appendChild(b);
   return b;
 });
-function updateSkills(inv) {
-  if (inv) lastInv = inv;
+
+// The grid: 20 cells in release order. Sliding a finger over it picks each zombie it passes.
+const cells = [];
+for (let i = 0; i < 20; i++) {
+  const c = document.createElement('div');
+  c.className = 'z wait';
+  c.dataset.i = i;
+  c.innerHTML = '<span class="num">' + (i + 1) + '</span><span class="st"></span>';
+  $('grid').appendChild(c);
+  cells.push(c);
+}
+function isActive(i) { return ACTIVE.includes(codes[i] || '.'); }
+function pick(i, force) {
+  if (i === picked && !force) return;
+  picked = i;
+  send({t:'pick', i});
+  buzz(4);
+  drawGrid();
+}
+function updateGrid(z) {
+  if (!z) return;
+  codes = z;
+  // The picked zombie was saved or died: move on to the first one still in play.
+  if (!dragging && !isActive(picked)) {
+    for (let i = 0; i < 20; i++) if (isActive(i)) { if (i !== picked) pick(i, true); break; }
+  }
+  drawGrid();
+}
+function drawGrid() {
+  cells.forEach((c, i) => {
+    const k = codes[i] || '.';
+    c.querySelector('.st').textContent = ZSTATE[k] || '';
+    c.classList.toggle('wait', k === '.');
+    c.classList.toggle('gone', k === 'S' || k === 'X');
+    c.classList.toggle('saved', k === 'S');
+    c.classList.toggle('bomb', k === '*');
+    c.classList.toggle('pick', i === picked);
+  });
+  const k = codes[picked] || '.';
   skillBtns.forEach((b, i) => {
     b.querySelector('.n').textContent = lastInv[i];
-    b.classList.toggle('sel', i === sel);
     b.classList.toggle('empty', lastInv[i] === 0);
+    b.classList.toggle('cant', lastInv[i] > 0 && !TAKES[i].includes(k));
   });
 }
-
-// Touchpad: one finger moves the sight, a quick tap (or a second finger) uses the skill.
-const pad = $('pad');
-const ptrs = new Map();
-let mover = null, multi = false, acc = {x:0, y:0};
-pad.addEventListener('pointerdown', e => {
+function cellAt(x, y) {
+  const el = document.elementFromPoint(x, y);
+  const c = el && el.closest('.z');
+  return c ? Number(c.dataset.i) : -1;
+}
+const grid = $('grid');
+function slide(e) {
+  const i = cellAt(e.clientX, e.clientY);
+  if (i >= 0 && isActive(i)) pick(i);
+}
+grid.addEventListener('pointerdown', e => {
   e.preventDefault();
-  try { pad.setPointerCapture(e.pointerId); } catch (_) {}
-  ptrs.set(e.pointerId, {x:e.clientX, y:e.clientY, moved:0, t:performance.now()});
-  if (mover === null) mover = e.pointerId; else { multi = true; send({t:'tap'}); }
+  dragging = true;
+  try { grid.setPointerCapture(e.pointerId); } catch (_) {}
+  slide(e);
   wake();
 });
-pad.addEventListener('pointermove', e => {
-  const p = ptrs.get(e.pointerId); if (!p) return;
-  const dx = e.clientX - p.x, dy = e.clientY - p.y;
-  p.x = e.clientX; p.y = e.clientY; p.moved += Math.abs(dx) + Math.abs(dy);
-  if (e.pointerId !== mover) return;
-  const f = SENS * (0.6 + Math.min(1.6, Math.hypot(dx, dy) / 12));
-  acc.x += dx * f; acc.y += dy * f;
-});
-function release(e) {
-  const p = ptrs.get(e.pointerId); if (!p) return;
-  ptrs.delete(e.pointerId);
-  if (e.type === 'pointerup' && !multi && p.moved < 12 && performance.now() - p.t < 280) send({t:'tap'});
-  if (e.pointerId === mover) mover = ptrs.size ? ptrs.keys().next().value : null;
-  if (ptrs.size === 0) multi = false;
-}
-pad.addEventListener('pointerup', release);
-pad.addEventListener('pointercancel', release);
-(function loop() {
-  if (acc.x || acc.y) { send({t:'move', dx: Math.round(acc.x * 100) / 100, dy: Math.round(acc.y * 100) / 100}); acc.x = acc.y = 0; }
-  requestAnimationFrame(loop);
-})();
+grid.addEventListener('pointermove', e => { if (dragging) slide(e); });
+function endSlide() { dragging = false; updateGrid(codes); }
+grid.addEventListener('pointerup', endSlide);
+grid.addEventListener('pointercancel', endSlide);
+drawGrid();
 
 function buzz(p) { if (navigator.vibrate) navigator.vibrate(p); }
 function feedback(e) {
   if (e === 'ok') buzz(25); else if (e === 'brain') buzz([30, 50, 30]); else if (e === 'miss') buzz(6);
-  const cls = e === 'miss' ? 'miss' : 'ok';
-  pad.classList.add(cls); setTimeout(() => pad.classList.remove(cls), 140);
+  const c = cells[picked], cls = e === 'miss' ? 'miss' : 'ok';
+  if (e !== 'brain' && c) { c.classList.add(cls); setTimeout(() => c.classList.remove(cls), 180); }
 }
 
 let lock = null;

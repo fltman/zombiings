@@ -33,6 +33,7 @@ export class Host {
   private frame = 0;
   private outbox: [number, string][] = [];
   private sounds: SfxName[] = [];
+  private lastGrid = ['', '', '', ''];
   private audioLocked = false;
 
   constructor(readonly platform: Platform) {}
@@ -144,6 +145,21 @@ export class Host {
           this.flushEvents();
         }
         break;
+      case 'pick': {
+        // Sent continuously while a finger slides over the phone's grid.
+        const i = Number(msg.i);
+        if (slot >= 0 && Number.isInteger(i)) this.world?.pick(slot, i);
+        break;
+      }
+      case 'use': {
+        const k = Number(msg.k);
+        if (slot >= 0 && Number.isInteger(k) && k >= 0 && k < SKILL_COUNT) {
+          this.world?.useOnPicked(slot, k as Skill);
+          this.flushEvents();
+          this.sendGrid(slot, true);
+        }
+        break;
+      }
       case 'start':
         if (slot >= 0 && slot === this.hostSlot() && this.phase !== 'playing') this.startRound();
         break;
@@ -206,6 +222,7 @@ export class Host {
     this.world.step();
     this.flushEvents();
     if (this.frame % 15 === 0) this.broadcastState();
+    else if (this.frame % 5 === 0) for (let i = 0; i < 4; i++) this.sendGrid(i, false);
     if (this.world.finished) this.endRound();
   }
 
@@ -214,6 +231,9 @@ export class Host {
     if (!active.length) return;
     this.roundNames = this.slots.map((s) => s?.name ?? null);
     this.world = new GameWorld((Math.random() * 0xffffffff) >>> 0, active);
+    this.lastGrid = ['', '', '', ''];
+    const local = this.localSlot();
+    if (local >= 0) this.world.players[local]!.usesCursor = true;
     this.phase = 'playing';
     this.broadcastState();
   }
@@ -295,6 +315,15 @@ export class Host {
     this.outbox.push([connId, JSON.stringify(obj)]);
   }
 
+  /** The phone's zombie grid, sent between full state updates whenever it has changed. */
+  private sendGrid(slot: number, always: boolean): void {
+    const id = this.slots[slot]?.connId;
+    const codes = this.world?.zombieCodes(slot) ?? '';
+    if (id == null || !codes || (!always && codes === this.lastGrid[slot])) return;
+    this.lastGrid[slot] = codes;
+    this.send(id, { t: 'z', z: codes });
+  }
+
   private sendEvent(slot: number, e: string): void {
     const id = this.slots[slot]?.connId;
     if (id != null) this.send(id, { t: 'ev', e });
@@ -326,6 +355,9 @@ export class Host {
       m.dead = p.dead;
       m.left = w.remaining(slot);
       m.time = Math.max(0, Math.floor((w.timeLeft + 59) / 60));
+      m.z = w.zombieCodes(slot);
+      m.pick = p.picked;
+      this.lastGrid[slot] = m.z as string;
     }
     if (this.phase === 'results' && w) {
       m.results = w.ranking().map((i) => ({

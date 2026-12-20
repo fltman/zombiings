@@ -22,6 +22,8 @@ export class Zombie {
   anim = 0;
   bricks = 0;
   bombTimer = 0; // 0 = no bomb
+  /** 0–19: its place in the owner's release order, shown as 1–20 on the phone and the TV. */
+  num = 0;
 
   /** (x, y) is the pixel the feet stand in; the ground is at y + 1. */
   constructor(readonly id: number, readonly owner: number, public x: number, public y: number, public dir: number) {}
@@ -45,6 +47,12 @@ export interface PlayerState {
   spawned: number;
   saved: number;
   dead: number;
+  /** The zombie (by num) the player has picked on the phone. */
+  picked: number;
+  /** World tick when the pick last changed, so the TV can make the new pick stand out. */
+  pickTick: number;
+  /** Aims with a cursor instead of picking (the web host's local mouse player). */
+  usesCursor: boolean;
 }
 
 export interface Brain { x: number; y: number; phase: number }
@@ -68,6 +76,14 @@ export const LETHAL_FALL = 80;
 export const SLUDGE_LINE = HEIGHT - 7;
 export const BOMB_TICKS = 150;
 
+// Zombie pace. Each action happens once every N ticks (60 ticks a second). Kept slow on purpose,
+// so players have time to look between the TV and the phone.
+export const WALK_EVERY = 3; // 20 px/s
+export const FALL_PX = 1; // per tick: 60 px/s
+export const DIG_EVERY = 8;
+export const BASH_EVERY = 5;
+export const BUILD_EVERY = 15;
+
 /** Sound effects the core can ask for. The shells play assets/audio/sfx/<name>.mp3 if it exists. */
 export const SFX_NAMES = [
   'spawn', 'gnag', 'grav', 'bro', 'block', 'fuse', 'crunch', 'brick', 'tick', 'explode', 'splat', 'sludge',
@@ -75,6 +91,12 @@ export const SFX_NAMES = [
 ] as const;
 export type SfxName = (typeof SFX_NAMES)[number];
 const SKILL_SFX: SfxName[] = ['gnag', 'grav', 'bro', 'block', 'fuse'];
+
+/** Phone grid codes. Walking is 'l'/'r' by direction and a lit bomb is '*'. */
+const ZOMBIE_CODES: Partial<Record<ZState, string>> = {
+  falling: 'f', digging: 'g', bashing: 'n', building: 'b', blocking: 'h',
+  exiting: 'S', saved: 'S', splatting: 'X', dead: 'X',
+};
 
 export class GameWorld {
   readonly terrain: Terrain;
@@ -108,7 +130,7 @@ export class GameWorld {
       const c = layout.crypts[order[i]];
       this.players[slot] = {
         slot, crypt: c, cursorX: c.x, cursorY: c.y - 24, selected: Skill.Gnag,
-        inventory: [3, 3, 3, 2, 2], spawned: 0, saved: 0, dead: 0,
+        inventory: [3, 3, 3, 2, 2], spawned: 0, saved: 0, dead: 0, picked: 0, pickTick: -999, usesCursor: false,
       };
     });
   }
@@ -138,7 +160,40 @@ export class GameWorld {
     const p = this.players[slot];
     if (this.finished || this.tick < START_DELAY || !p) return false;
     const skill = p.selected;
-    const z = p.inventory[skill] > 0 ? this.target(slot, skill) : null;
+    return this.assign(p, p.inventory[skill] > 0 ? this.target(slot, skill) : null, skill);
+  }
+
+  pick(slot: number, num: number): void {
+    const p = this.players[slot];
+    if (!p || num < 0 || num >= ZOMBIES_PER_PLAYER) return;
+    p.picked = num;
+    p.pickTick = this.tick;
+  }
+
+  /** Gives the skill to the zombie the player has picked on the phone. */
+  useOnPicked(slot: number, skill: Skill): boolean {
+    const p = this.players[slot];
+    if (this.finished || this.tick < START_DELAY || !p) return false;
+    const z = this.zombies.find((z) => z.owner === slot && z.num === p.picked) ?? null;
+    p.selected = skill;
+    return this.assign(p, z && p.inventory[skill] > 0 && this.canReceive(z, skill) ? z : null, skill);
+  }
+
+  /** The player's zombies as one character each, in release order, for the phone's grid. */
+  zombieCodes(slot: number): string {
+    const p = this.players[slot];
+    if (!p) return '';
+    const codes = new Array<string>(ZOMBIES_PER_PLAYER).fill('.');
+    for (const z of this.zombies) {
+      if (z.owner !== slot) continue;
+      codes[z.num] = z.bombTimer > 0 && z.isActive ? '*' : ZOMBIE_CODES[z.state] ?? '.';
+      if (z.state === 'walking') codes[z.num] = z.dir < 0 ? 'l' : 'r';
+    }
+    return codes.join('');
+  }
+
+  private assign(p: PlayerState, z: Zombie | null, skill: Skill): boolean {
+    const slot = p.slot;
     if (!z) {
       this.events.push({ kind: 'missed', slot });
       return false;
@@ -238,7 +293,9 @@ export class GameWorld {
     for (const p of this.players) {
       if (!p || p.spawned >= ZOMBIES_PER_PLAYER) continue;
       const dir = p.crypt.x < WIDTH / 2 ? 1 : -1;
-      this.zombies.push(new Zombie(this.nextZombieId++, p.slot, p.crypt.x, p.crypt.y, dir));
+      const z = new Zombie(this.nextZombieId++, p.slot, p.crypt.x, p.crypt.y, dir);
+      z.num = p.spawned;
+      this.zombies.push(z);
       p.spawned++;
     }
   }
@@ -261,7 +318,7 @@ export class GameWorld {
       case 'walking':
         this.unstick(z);
         if (!T.isSolid(z.x, z.y + 1)) { this.startFall(z); break; }
-        if (z.anim % 2 === 0) this.walkStep(z);
+        if (z.anim % WALK_EVERY === 0) this.walkStep(z);
         if (z.state === 'walking') {
           this.checkExit(z);
           this.checkBrains(z);
@@ -339,7 +396,7 @@ export class GameWorld {
   }
 
   private fallStep(z: Zombie): void {
-    for (let k = 0; k < 2; k++) {
+    for (let k = 0; k < FALL_PX; k++) {
       if (this.terrain.isSolid(z.x, z.y + 1)) {
         if (z.fall > LETHAL_FALL) this.kill(z, true);
         else z.state = 'walking';
@@ -354,7 +411,7 @@ export class GameWorld {
 
   private digStep(z: Zombie): void {
     const T = this.terrain;
-    if (++z.tick % 5 !== 0) return;
+    if (++z.tick % DIG_EVERY !== 0) return;
     const row = z.y + 1;
     if (T.isStone(z.x, row)) { z.state = 'walking'; return; }
     let any = false;
@@ -366,7 +423,7 @@ export class GameWorld {
       if (c >= 0) removed.push(c);
     }
     z.y++;
-    if (removed.length && z.tick % 15 === 0) this.sounds.push('crunch');
+    if (removed.length && z.tick % (DIG_EVERY * 3) === 0) this.sounds.push('crunch');
     if (removed.length && this.rng.below(2) === 0) this.burst(z.x, z.y, removed, 2, 0.8);
   }
 
@@ -374,7 +431,7 @@ export class GameWorld {
     const T = this.terrain;
     z.tick++;
     if (!T.isSolid(z.x, z.y + 1)) { this.startFall(z); return; }
-    if (z.tick % 3 !== 0) return;
+    if (z.tick % BASH_EVERY !== 0) return;
     if (!T.inBounds(z.x + z.dir * 4, z.y)) { z.state = 'walking'; return; }
     for (let h = 1; h <= 7; h++) {
       if (T.isStone(z.x + z.dir * 3, z.y - h)) { z.state = 'walking'; return; }
@@ -395,13 +452,13 @@ export class GameWorld {
       }
     }
     z.x += z.dir;
-    if (removed.length && z.tick % 12 === 0) this.sounds.push('crunch');
+    if (removed.length && z.tick % (BASH_EVERY * 4) === 0) this.sounds.push('crunch');
     if (removed.length && this.rng.below(3) === 0) this.burst(z.x + z.dir * 3, z.y - 4, removed, 2, 0.8);
   }
 
   private buildStep(z: Zombie): void {
     const T = this.terrain;
-    if (++z.tick % 10 !== 0) return;
+    if (++z.tick % BUILD_EVERY !== 0) return;
     const c = z.bricks % 2 === 0 ? rgb(214, 200, 168) : rgb(184, 168, 136);
     for (let i = 0; i < 6; i++) T.setBridge(z.x + z.dir * i, z.y, c);
     z.bricks++;

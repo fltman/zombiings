@@ -118,9 +118,19 @@ export class Renderer {
     w.players.forEach((p, i) => {
       if (!p) return;
       const color = PlayerColors.main[i];
-      const z = w.target(i, p.selected);
-      if (z && ((w.tick / 6) | 0) % 4 !== 0) this.drawBrackets(z.x - 5, z.y - 12, z.x + 4, z.y + 1, color);
-      this.drawCursor(Math.round(p.cursorX), Math.round(p.cursorY), color);
+      if (p.usesCursor) {
+        const z = w.target(i, p.selected);
+        if (z && ((w.tick / 6) | 0) % 4 !== 0) this.drawBrackets(z.x - 5, z.y - 12, z.x + 4, z.y + 1, color);
+        this.drawCursor(Math.round(p.cursorX), Math.round(p.cursorY), color);
+        return;
+      }
+      // Picked on the phone: corner marks and the zombie's number. A new pick pulses for a second.
+      const z = w.zombies.find((z) => z.owner === i && z.num === p.picked);
+      if (!z || !z.isActive) return;
+      const since = w.tick - p.pickTick;
+      const grow = since < 60 ? Math.round(3 * Math.abs(Math.sin(since / 6))) : 0;
+      this.drawBrackets(z.x - 6 - grow, z.y - 13 - grow, z.x + 5 + grow, z.y + 2 + grow, color);
+      Font.drawCentered(fb, String(z.num + 1), z.x, z.y - 22 - grow, since < 60 && ((since / 5) | 0) % 2 ? WHITE : color, 1, SHADOW);
     });
 
     this.drawHUD(w, names);
@@ -170,10 +180,10 @@ export class Renderer {
     let art: SpriteArt;
     switch (z.state) {
       case 'walking':
-      case 'exiting': art = ((z.anim / 8) | 0) % 2 === 0 ? Sprites.walkA : Sprites.walkB; break;
+      case 'exiting': art = ((z.anim / 12) | 0) % 2 === 0 ? Sprites.walkA : Sprites.walkB; break;
       case 'falling': art = Sprites.fall; break;
-      case 'digging': art = ((z.tick / 5) | 0) % 2 === 0 ? Sprites.digA : Sprites.digB; break;
-      case 'bashing': art = ((z.tick / 6) | 0) % 2 === 0 ? Sprites.bashA : Sprites.walkA; break;
+      case 'digging': art = ((z.tick / 8) | 0) % 2 === 0 ? Sprites.digA : Sprites.digB; break;
+      case 'bashing': art = ((z.tick / 10) | 0) % 2 === 0 ? Sprites.bashA : Sprites.walkA; break;
       case 'building': art = Sprites.build; break;
       case 'blocking': art = Sprites.block; break;
       case 'splatting':
