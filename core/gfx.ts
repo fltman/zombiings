@@ -1,5 +1,5 @@
 // Software pixel graphics: colours, a framebuffer, ASCII sprites and a 5x7 bitmap font.
-// Everything is drawn into a 480x270 buffer that the shells show scaled up with crisp pixels.
+// Everything is drawn into a 960x540 buffer that the shells show scaled up with crisp pixels.
 
 /** A pixel as a uint32 whose bytes in memory are R, G, B, A (little-endian). */
 export type Pixel = number;
@@ -49,6 +49,7 @@ export class SpriteArt {
       for (let x = 0; x < row.length; x++) this.codes[y * this.w + x] = row.charCodeAt(x);
     });
   }
+
 }
 
 /** Palette indexed by ASCII code; 0 means "not drawn". */
@@ -66,6 +67,7 @@ export function mapPalette(p: Palette, f: (c: Pixel) => Pixel): Palette {
   return out;
 }
 
+/** The screen: 960x540 pixels that the shells show scaled up with crisp pixels. */
 export class Framebuffer {
   readonly width: number;
   readonly height: number;
@@ -94,63 +96,354 @@ export class Framebuffer {
     }
   }
 
-  shadeRect(x: number, y: number, w: number, h: number, f: number): void {
+  /** Darkens a rectangle to about a third (3/8) of its brightness, for panels behind text. */
+  shadeRect(x: number, y: number, w: number, h: number, _f = 0.375): void {
     const x0 = Math.max(0, x), y0 = Math.max(0, y);
     const x1 = Math.min(this.width, x + w), y1 = Math.min(this.height, y + h);
+    const px = this.pixels;
     for (let yy = y0; yy < y1; yy++) {
-      const row = yy * this.width;
-      for (let xx = x0; xx < x1; xx++) {
-        const p = this.pixels[row + xx];
-        // Inline darken: scale each channel, keep alpha.
-        this.pixels[row + xx] =
-          (0xff000000 | ((((p >>> 16) & 255) * f) << 16) | ((((p >>> 8) & 255) * f) << 8) | ((p & 255) * f)) >>> 0;
+      const end = yy * this.width + x1;
+      // Shifts instead of per-channel multiplies: 1/4 + 1/8 of each channel. Much cheaper on
+      // JavaScriptCore without a JIT (the Apple TV).
+      for (let i = yy * this.width + x0; i < end; i++) {
+        const p = px[i];
+        px[i] = (0xff000000 | (((p >>> 2) & 0x3f3f3f) + ((p >>> 3) & 0x1f1f1f))) >>> 0;
       }
     }
   }
 
   draw(art: SpriteArt, x: number, y: number, palette: Palette, flip = false, scale = 1): void {
-    for (let row = 0; row < art.h; row++) {
-      for (let col = 0; col < art.w; col++) {
-        const code = art.codes[row * art.w + col];
-        if (code === 46) continue;
-        const c = palette[code];
-        if (c === 0) continue;
-        const cx = flip ? art.w - 1 - col : col;
-        if (scale === 1) this.set(x + cx, y + row, c);
-        else this.fillRect(x + cx * scale, y + row * scale, scale, scale, c);
+    const aw = art.w, codes = art.codes, W = this.width, px = this.pixels;
+    if (scale !== 1) {
+      for (let row = 0; row < art.h; row++) {
+        for (let col = 0; col < aw; col++) {
+          const c = palette[codes[row * aw + col]];
+          if (c !== 0) this.fillRect(x + (flip ? aw - 1 - col : col) * scale, y + row * scale, scale, scale, c);
+        }
+      }
+      return;
+    }
+    // Clip once, then write straight into the pixel array.
+    const r0 = Math.max(0, -y), r1 = Math.min(art.h, this.height - y);
+    const c0 = Math.max(0, -x), c1 = Math.min(aw, W - x);
+    for (let row = r0; row < r1; row++) {
+      const src = row * aw, dst = (y + row) * W + x;
+      for (let col = c0; col < c1; col++) {
+        const c = palette[codes[src + (flip ? aw - 1 - col : col)]];
+        if (c !== 0) px[dst + col] = c;
       }
     }
   }
+
 }
 
 // ---------------------------------------------------------------------------------------------
 // Sprites
 
 export const Sprites = {
-  // Zombies are 6x10, facing right, feet on the bottom row.
-  // H hair, S skin, s dark skin, E eye, C shirt (player colour), D trousers, F feet, W bone.
-  walkA: new SpriteArt(['..HHH.', '..SSE.', '..SSSs', '...C..', '.CCCSS', '.CCC..', '..DD..', '..DD..', '.D..D.', '.F..F.']),
-  walkB: new SpriteArt(['..HHH.', '..SSE.', '..SSSs', '...C..', '.CCC..', '.CCCSS', '..DD..', '..DD..', '..DD..', '..FF..']),
-  fall: new SpriteArt(['S.HHH.', 'S.SSE.', 'C.SSSs', 'CCCC..', '.CCC..', '.CCC..', '..DD..', '..DD..', '.D..D.', 'F....F']),
-  block: new SpriteArt(['..HH..', '.SEES.', '.SssS.', '..CC..', 'SCCCCS', 'S.CC.S', '..DD..', '..DD..', '.D..D.', '.F..F.']),
-  digA: new SpriteArt(['......', '..HHH.', '..SSE.', '.CCSSs', '.CCCC.', '.CCCS.', '..D.S.', '..DD..', '.D..D.', '.F..F.']),
-  digB: new SpriteArt(['......', '..HHH.', '..SSE.', '.CCSSs', '.CCCC.', '.CCC..', '..DDS.', '..DD.S', '.D..D.', '.F..F.']),
-  bashA: new SpriteArt(['..HHH.', '..SSE.', '..SSSs', '...CSS', '.CCC..', '.CCC..', '..DD..', '..DD..', '.D..D.', '.F..F.']),
-  build: new SpriteArt(['..HHH.', '..SSE.', '..SSSs', '...C..', '.CCC..', '.CCCWW', '..DD..', '..DD..', '.D..D.', '.F..F.']),
-  splat: new SpriteArt(['.s.ss.s.', 'sSSCSSSs', 'SSCCCSSS']),
-  brain: new SpriteArt(['.PpPpP.', 'PPpPPpP', 'PpPPpPP', '.pPPPp.']),
+  // Zombies are 12x20, facing right, feet on the bottom row. H hair, h hair highlight, S skin,
+  // s dark skin, K eye socket, E eye, M mouth, T tooth, C shirt (player colour), c shirt shadow,
+  // D trousers, d trouser shadow, F feet, W bone, w bone shadow.
+  walkA: new SpriteArt([
+    '...HHHHH....',
+    '..HHhHHHH...',
+    '..HSSSSSS...',
+    '..SSSSKES...',
+    '..sSSSSSSS..',
+    '..sSSSMTMS..',
+    '...sSSSSs...',
+    '....sSs.....',
+    '...CCCCC....',
+    '..cCCCCCSSSS',
+    '..cCCCCCsSSs',
+    '..cCCCCC....',
+    '..cCCCCC....',
+    '...ccccc....',
+    '...DDdDD....',
+    '...DD.dD....',
+    '..DD...dD...',
+    '..DD...dD...',
+    '..Dd....Dd..',
+    '.FFF....FFF.',
+  ]),
+  walkB: new SpriteArt([
+    '...HHHHH....',
+    '..HHhHHHH...',
+    '..HSSSSSS...',
+    '..SSSSKES...',
+    '..sSSSSSSS..',
+    '..sSSSMTMS..',
+    '...sSSSSs...',
+    '....sSs.....',
+    '...CCCCC....',
+    '..cCCCCC....',
+    '..cCCCCCSSSS',
+    '..cCCCCCsSSs',
+    '..cCCCCC....',
+    '...ccccc....',
+    '...DDdDD....',
+    '....DdD.....',
+    '....DdD.....',
+    '....DdD.....',
+    '....DdD.....',
+    '...FFFFF....',
+  ]),
+  fall: new SpriteArt([
+    '............',
+    '............',
+    '............',
+    'S...HHHH...S',
+    'Ss.HHhHHH.sS',
+    '.C.HSSSSS.C.',
+    '.C.SSSKES.C.',
+    '.CcsSSSSScC.',
+    '..CsSMTMSC..',
+    '..CCsSSsCC..',
+    '...CCCCCC...',
+    '...cCCCCC...',
+    '...cCCCCC...',
+    '...cCCCCC...',
+    '....ccccc...',
+    '...DDdDDD...',
+    '..DD....dD..',
+    '.DD......dD.',
+    '.D........D.',
+    'FF........FF',
+  ]),
+  block: new SpriteArt([
+    '....HHHH....',
+    '...HHhHHH...',
+    '...SSSSSS...',
+    '...SESSES...',
+    '...SSSSSS...',
+    '...SMTTMS...',
+    '....sSSs....',
+    '.....ss.....',
+    '...CCCCCC...',
+    'SSCCCCCCCCSS',
+    'SsCcCCCCcCsS',
+    'S..cCCCCc..S',
+    '...cCCCCc...',
+    '....cccc....',
+    '...DDddDD...',
+    '...DD..DD...',
+    '...DD..DD...',
+    '..DD....DD..',
+    '..Dd....dD..',
+    '.FFF....FFF.',
+  ]),
+  digA: new SpriteArt([
+    '............',
+    '............',
+    '............',
+    '....HHHHH...',
+    '...HHhHHHH..',
+    '...HSSSSSS..',
+    '..CSSSSKES..',
+    '.CCsSSSSSSs.',
+    '.CCCsSMTMS..',
+    '.cCCCsSSs...',
+    '.cCCCCCC....',
+    '.cCCCCCCS...',
+    '..cCCCCsSS..',
+    '..ccccc.SS..',
+    '..DDdDD..S..',
+    '..DD.dD.....',
+    '..DD..dD....',
+    '.DD...dD....',
+    '.Dd....Dd...',
+    'FFF....FFF..',
+  ]),
+  digB: new SpriteArt([
+    '............',
+    '............',
+    '............',
+    '....HHHHH...',
+    '...HHhHHHH..',
+    '...HSSSSSS..',
+    '..CSSSSKES..',
+    '.CCsSSSSSSs.',
+    '.CCCsSMTMS..',
+    '.cCCCsSSs...',
+    '.cCCCCCC....',
+    '.cCCCCCC....',
+    '..cCCCCC....',
+    '..cccccsS...',
+    '..DDdDD.SS..',
+    '..DD.dD..SS.',
+    '..DD..dD....',
+    '.DD...dD....',
+    '.Dd....Dd...',
+    'FFF....FFF..',
+  ]),
+  bashA: new SpriteArt([
+    '...HHHHH....',
+    '..HHhHHHH...',
+    '..HSSSSSS...',
+    '..SSSSKES...',
+    '..sSSSSSSSS.',
+    '..sSSSMMMSS.',
+    '...sSSTTSs..',
+    '....sSs.....',
+    '...CCCCCSSSS',
+    '..cCCCCCsSSS',
+    '..cCCCCC....',
+    '..cCCCCC....',
+    '..cCCCCC....',
+    '...ccccc....',
+    '...DDdDD....',
+    '...DD.dD....',
+    '..DD...dD...',
+    '..DD...dD...',
+    '..Dd....Dd..',
+    '.FFF....FFF.',
+  ]),
+  build: new SpriteArt([
+    '...HHHHH....',
+    '..HHhHHHH...',
+    '..HSSSSSS...',
+    '..SSSSKES...',
+    '..sSSSSSSS..',
+    '..sSSSMTMS..',
+    '...sSSSSs...',
+    '....sSs.....',
+    '...CCCCC....',
+    '..cCCCCC....',
+    '..cCCCCCSS..',
+    '..cCCCCCsSWW',
+    '..cCCCCC..Ww',
+    '...ccccc....',
+    '...DDdDD....',
+    '...DD.dD....',
+    '..DD...dD...',
+    '..DD...dD...',
+    '..Dd....Dd..',
+    '.FFF....FFF.',
+  ]),
+  climbA: new SpriteArt([
+    '..........SS',
+    '...HHHHH..Ss',
+    '..HHhHHHH.S.',
+    '..HSSSSSS.S.',
+    '..SSSSKES.S.',
+    '..sSSSSSSSS.',
+    '..sSSSMTMS..',
+    '...sSSSSs...',
+    '....sSs.....',
+    '...CCCCCC...',
+    '..cCCCCCCC..',
+    '..cCCCCCCSS.',
+    '..cCCCCCCsS.',
+    '..cCCCCCC...',
+    '...cccccc...',
+    '...DDdDDD...',
+    '....DdDD....',
+    '....DdDDDD..',
+    '....Dd..DD..',
+    '...FFF..FFF.',
+  ]),
+  climbB: new SpriteArt([
+    '............',
+    '...HHHHH....',
+    '..HHhHHHH.SS',
+    '..HSSSSSS.Ss',
+    '..SSSSKES.S.',
+    '..sSSSSSSSS.',
+    '..sSSSMTMS..',
+    '...sSSSSs...',
+    '....sSs.....',
+    '...CCCCCC...',
+    '..cCCCCCCC..',
+    '..cCCCCCC...',
+    '..cCCCCCCSS.',
+    '..cCCCCCCsS.',
+    '...cccccc...',
+    '...DDdDDD...',
+    '....DdDDDD..',
+    '....Dd..DD..',
+    '....DdDD....',
+    '...FFFFFF...',
+  ]),
+  mineA: new SpriteArt([
+    '....W.......',
+    '...HWHHH....',
+    '..HHWHHHH...',
+    '..HSWSSSS...',
+    '..SSWSKES...',
+    '..sSSSSSSS..',
+    '..sSSSMTMS..',
+    '...sSSSSs...',
+    '...CCCSs....',
+    '..cCCCCS....',
+    '..cCCCCC....',
+    '..cCCCCC....',
+    '..cCCCCC....',
+    '...ccccc....',
+    '...DDdDD....',
+    '...DD.dD....',
+    '..DD...dD...',
+    '..DD...dD...',
+    '..Dd....Dd..',
+    '.FFF....FFF.',
+  ]),
+  mineB: new SpriteArt([
+    '...HHHHH....',
+    '..HHhHHHH...',
+    '..HSSSSSS...',
+    '..SSSSKES...',
+    '..sSSSSSSS..',
+    '..sSSSMTMS..',
+    '...sSSSSs...',
+    '....sSs.....',
+    '...CCCCC....',
+    '..cCCCCC....',
+    '..cCCCCCSS..',
+    '..cCCCCCsSW.',
+    '..cCCCCC..WW',
+    '...ccccc...w',
+    '...DDdDD....',
+    '...DD.dD....',
+    '..DD...dD...',
+    '..DD...dD...',
+    '..Dd....Dd..',
+    '.FFF....FFF.',
+  ]),
+  splat: new SpriteArt([
+    '..s..ss...s..s....',
+    '.sSs.sSSs.sSs.ss..',
+    'sSSSsSCCCSSSSsSSs.',
+    'SSSCCCCCDDCCSSSSSs',
+    '.SSSCCCDDDDCCSSSS.',
+    '..sss..FF..FF.ss..',
+  ]),
+  brain: new SpriteArt([
+    '...PPpPPpPP...',
+    '..PPpPPPpPPP..',
+    '.PpPPpPpPPpPP.',
+    'PPPpPPPpPPPpPP',
+    'PpPPpPPPpPPpPP',
+    '.PPpPPpPPpPPP.',
+    '..pPPPpPPPpp..',
+    '....pppppp....',
+  ]),
 };
-
 export function zombiePalette(player: Pixel): Palette {
   return makePalette({
     H: rgb(46, 56, 36),
+    h: rgb(72, 86, 52),
     S: rgb(126, 176, 96),
     s: rgb(92, 136, 70),
+    K: rgb(52, 70, 40),
     E: rgb(255, 64, 48),
+    M: rgb(58, 26, 30),
+    T: rgb(236, 230, 210),
     C: player,
+    c: scaled(player, 0.72),
     D: scaled(player, 0.55),
+    d: scaled(player, 0.4),
     F: rgb(28, 24, 30),
     W: rgb(230, 220, 200),
+    w: rgb(176, 164, 144),
   });
 }
 

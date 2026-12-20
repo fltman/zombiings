@@ -25,8 +25,10 @@ Projektfilen genereras med XcodeGen från `project.yml`. Efter ändringar där: 
 
 - Den som ansluter först blir **värd** och startar rundan från mobilen. På Apple TV går det också
   med fjärrkontrollen, på webben med Enter.
-- **Dra** på mobilens yta för att flytta siktet. **Tryck** för att ge den valda förmågan till din
-  närmaste zombie (eller tryck med ett andra finger medan du drar).
+- Mobilen visar dina 20 zombier i ett rutnät. **Dra fingret** över rutnätet för att välja en zombie
+  (den markeras på TV:n) och **tryck på en förmåga** för att ge den till den valda zombien.
+- **✕** uppe till höger avslutar: *Bye bye* gör att alla dina kvarvarande zombier stinkbombar, och
+  värden kan också avsluta rundan för alla. På Apple TV avslutar Menu-knappen rundan, på webben Esc.
 - Zombierna väntar på kryptans platta tills du gör ditt första drag.
 - Plocka **hjärnor** på banan för att få fler förmågor. Fall från för hög höjd och sörjan på botten
   är dödliga. En runda är 4 minuter, och den som räddar flest vinner.
@@ -37,10 +39,13 @@ Projektfilen genereras med XcodeGen från `project.yml`. Efter ändringar där: 
 | Grävare | Gräver rakt ner |
 | Armbro | Bygger en stigande bro av sina armar |
 | Hjärnlös | Står still och vänder alla som kommer, även motståndarnas |
-| Stinkbomb | Exploderar efter 3 sekunder och tar med sig jord och zombier i närheten |
+| Stinkbomb | Exploderar efter 3 sekunder och tar med sig jord och zombier i närheten; andra tända bomber i smällen går också av |
+| Klättrare | Klättrar uppför väggar i stället för att vända (behåller förmågan) |
+| Svepning | Svävar ner på sin likduk och klarar alla fall (behåller förmågan) |
+| Hackare | Hackar en sluttande tunnel framåt och nedåt |
 
 Grå sten går inte att gräva i. Testa utan mobiler på webben: **L** lägger till en muspelare,
-**1–5** väljer förmåga och klick använder den.
+**1–8** väljer förmåga och klick använder den.
 
 ## Ljud och musik
 

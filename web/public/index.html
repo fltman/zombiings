@@ -14,13 +14,15 @@
 </style>
 </head>
 <body>
-<canvas id="screen" width="480" height="270"></canvas>
+<canvas id="screen" width="960" height="540"></canvas>
 <script src="/core.js"></script>
 <script>
 // Game screen shell: runs the shared core, shows its pixels and relays network messages.
 const host = Zombiings.createHost('web');
 const canvas = document.getElementById('screen');
 const ctx = canvas.getContext('2d');
+canvas.width = host.width;
+canvas.height = host.height;
 const image = ctx.createImageData(host.width, host.height);
 
 let ws = null;
@@ -130,14 +132,15 @@ requestAnimationFrame(frame);
 // For testing without phones: L adds a mouse player, 1–5 choose a skill, click to use it.
 addEventListener('keydown', (e) => {
   if (e.key === 'Enter' || e.key === ' ') host.remoteStart();
+  else if (e.key === 'Escape') host.remoteAbort();
   else if (e.key === 'f' || e.key === 'F') {
     if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen();
   } else if (e.key === 'l' || e.key === 'L') host.addLocalPlayer();
-  else if (e.key >= '1' && e.key <= '5') host.localSelect(Number(e.key) - 1);
+  else if (e.key >= '1' && e.key <= '8') host.localSelect(Number(e.key) - 1);
 });
 canvas.addEventListener('mousemove', (e) => {
   const r = canvas.getBoundingClientRect();
-  host.localMouse((e.clientX - r.left) / r.width * host.width, (e.clientY - r.top) / r.height * host.height);
+  host.localMouse((e.clientX - r.left) / r.width * host.logicalWidth, (e.clientY - r.top) / r.height * host.logicalHeight);
   showCursor();
 });
 canvas.addEventListener('mousedown', () => host.localClick());

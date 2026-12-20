@@ -19,8 +19,12 @@ interface Slot {
 }
 
 export class Host {
+  /** Size of the image render() returns. */
   readonly width = WIDTH;
   readonly height = HEIGHT;
+  /** The game's own coordinates (mouse positions for the local player). */
+  readonly logicalWidth = WIDTH;
+  readonly logicalHeight = HEIGHT;
   phase: Phase = 'lobby';
   private slots: (Slot | null)[] = [null, null, null, null];
   private world: GameWorld | null = null;
@@ -163,6 +167,17 @@ export class Host {
       case 'start':
         if (slot >= 0 && slot === this.hostSlot() && this.phase !== 'playing') this.startRound();
         break;
+      case 'quit':
+        // One player gives up: BYE BYE and the zombies go off as stink bombs.
+        if (slot >= 0 && this.phase === 'playing') {
+          this.world?.quit(slot);
+          this.broadcastState();
+        }
+        break;
+      case 'abort':
+        // The host ends the round for everyone.
+        if (slot >= 0 && slot === this.hostSlot() && this.phase === 'playing') this.endRound();
+        break;
     }
   }
 
@@ -183,6 +198,13 @@ export class Host {
         else s.connId = null;
       }
     }
+  }
+
+  /** Menu on the Apple TV remote, or Escape on the web host: ends a round. Returns whether it did. */
+  remoteAbort(): boolean {
+    if (this.phase !== 'playing') return false;
+    this.endRound();
+    return true;
   }
 
   /** Apple TV remote, or Enter on the web host. */
@@ -319,9 +341,10 @@ export class Host {
   private sendGrid(slot: number, always: boolean): void {
     const id = this.slots[slot]?.connId;
     const codes = this.world?.zombieCodes(slot) ?? '';
-    if (id == null || !codes || (!always && codes === this.lastGrid[slot])) return;
-    this.lastGrid[slot] = codes;
-    this.send(id, { t: 'z', z: codes });
+    const flags = this.world?.zombieFlags(slot) ?? '';
+    if (id == null || !codes || (!always && codes + flags === this.lastGrid[slot])) return;
+    this.lastGrid[slot] = codes + flags;
+    this.send(id, { t: 'z', z: codes, f: flags });
   }
 
   private sendEvent(slot: number, e: string): void {
@@ -347,7 +370,8 @@ export class Host {
       colorName: PlayerColors.names[slot],
       host: this.hostSlot() === slot,
       players: this.slots.flatMap((o, i) => (o ? [{ name: o.name, color: PlayerColors.hex[i] }] : [])),
-      inv: p ? p.inventory : [0, 0, 0, 0, 0],
+      inv: p ? p.inventory : new Array(SKILL_COUNT).fill(0),
+      quit: p ? p.quit : false,
       sel: p ? p.selected : 0,
     };
     if (w && p) {
@@ -356,8 +380,9 @@ export class Host {
       m.left = w.remaining(slot);
       m.time = Math.max(0, Math.floor((w.timeLeft + 59) / 60));
       m.z = w.zombieCodes(slot);
+      m.f = w.zombieFlags(slot);
       m.pick = p.picked;
-      this.lastGrid[slot] = m.z as string;
+      this.lastGrid[slot] = (m.z as string) + (m.f as string);
     }
     if (this.phase === 'results' && w) {
       m.results = w.ranking().map((i) => ({

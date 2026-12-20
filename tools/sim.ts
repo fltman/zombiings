@@ -18,7 +18,7 @@ function crc32(buf: Uint8Array): number {
   return ~c >>> 0;
 }
 
-function savePNG(fb: Framebuffer, path: string, scale = 2): void {
+function savePNG(fb: Framebuffer, path: string, scale = 1): void {
   const w = fb.width * scale, h = fb.height * scale;
   const raw = Buffer.alloc((w * 4 + 1) * h);
   for (let y = 0; y < h; y++) {
@@ -41,7 +41,7 @@ function savePNG(fb: Framebuffer, path: string, scale = 2): void {
   ]));
 }
 
-const fb = new Framebuffer(480, 270);
+const fb = new Framebuffer(960, 540);
 const r = new Renderer(fb);
 const names = ['ANDERS', 'MOA', 'LISA', 'OLLE'];
 
@@ -57,9 +57,9 @@ for (const mode of ['passiv', 'gnagare ut'] as const) {
           if (opened.has(s)) continue;
           const p = w.players[s]!;
           const inward = p.crypt.x < WIDTH / 2 ? 1 : -1;
-          const z = w.zombies.find((z) => z.owner === s && z.state === 'walking' && z.dir === inward && Math.abs(z.x - (p.crypt.x + inward * 18)) <= 1);
+          const z = w.zombies.find((z) => z.owner === s && z.state === 'walking' && z.dir === inward && Math.abs(z.x - (p.crypt.x + inward * 36)) <= 1);
           if (z) {
-            w.setCursor(s, z.x, z.y - 5);
+            w.setCursor(s, z.x, z.y - 10);
             w.select(s, Skill.Gnag);
             if (w.apply(s)) opened.add(s);
           }
@@ -87,7 +87,7 @@ while (!w.finished) {
       const mine = w.zombies.filter((z) => z.owner === s && z.isActive);
       if (!mine.length) continue;
       const z = mine[rand(mine.length)];
-      w.setCursor(s, z.x, z.y - 5);
+      w.setCursor(s, z.x, z.y - 10);
       w.select(s, rand(5) as Skill);
       if (rand(3) === 0) w.apply(s);
     }

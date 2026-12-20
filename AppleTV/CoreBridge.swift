@@ -37,6 +37,18 @@ final class CoreBridge {
         host.invokeMethod("advance", withArguments: [steps])
     }
 
+    /// Renders the current screen in the core; returns its pixels (RGBA rows of `width * 4` bytes),
+    /// valid until the next call into the core.
+    func renderPixels() -> UnsafeRawPointer? {
+        guard let array = host.invokeMethod("render", withArguments: []), array.isObject else { return nil }
+        let ctx = context.jsGlobalContextRef
+        var exception: JSValueRef?
+        guard let object = JSValueToObject(ctx, array.jsValueRef, &exception),
+              let bytes = JSObjectGetTypedArrayBytesPtr(ctx, object, &exception),
+              JSObjectGetTypedArrayByteLength(ctx, object, &exception) == width * height * 4 else { return nil }
+        return UnsafeRawPointer(bytes)
+    }
+
     /// Renders the current screen and wraps the pixels in a CGImage.
     func render() -> CGImage? {
         guard let array = host.invokeMethod("render", withArguments: []), array.isObject else { return nil }
@@ -99,6 +111,10 @@ final class CoreBridge {
 
     func remoteStart() {
         host.invokeMethod("remoteStart", withArguments: [])
+    }
+
+    func remoteAbort() -> Bool {
+        host.invokeMethod("remoteAbort", withArguments: [])?.toBool() ?? false
     }
 }
 

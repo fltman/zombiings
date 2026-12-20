@@ -53,11 +53,24 @@ final class GameViewController: UIViewController {
         skView.presentScene(scene)
     }
 
+    /// Set when Menu ended a round, so the same press does not also leave the app.
+    private var menuHandled = false
+
     override func pressesBegan(_ presses: Set<UIPress>, with event: UIPressesEvent?) {
         if presses.contains(where: { $0.type == .select || $0.type == .playPause }) {
             gameScene?.remoteStart()
+        } else if presses.contains(where: { $0.type == .menu }), gameScene?.remoteAbort() == true {
+            menuHandled = true  // during a round, Menu ends it; otherwise Menu/Back leaves the app
         } else {
-            super.pressesBegan(presses, with: event)  // Menu/Back still leaves the app
+            super.pressesBegan(presses, with: event)
+        }
+    }
+
+    override func pressesEnded(_ presses: Set<UIPress>, with event: UIPressesEvent?) {
+        if menuHandled && presses.contains(where: { $0.type == .menu }) {
+            menuHandled = false
+        } else {
+            super.pressesEnded(presses, with: event)
         }
     }
 }

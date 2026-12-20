@@ -83,5 +83,22 @@
   "join": {
     "seconds": 0.8,
     "text": "Cheerful ghostly whoosh with a pop, cartoon, player joined game"
+  },
+  "klatt": {
+    "seconds": 1.0,
+    "text": "Cartoon zombie hands grabbing and scrabbling up a rocky wall, quick scratchy climbing, comedic game sound"
+  },
+  "svep": {
+    "seconds": 1.0,
+    "text": "Old cloth sheet flapping open in the wind, soft whoosh, cartoon spooky game sound"
+  },
+  "hack": {
+    "seconds": 1.0,
+    "text": "Single bone pickaxe striking hard dirt and rock, short cartoon chink, comedic game sound"
+  },
+  "bye": {
+    "seconds": 1.5,
+    "text": "Goofy cartoon zombie voice groaning bye bye, short and silly, comedic",
+    "level": -16
   }
 }
