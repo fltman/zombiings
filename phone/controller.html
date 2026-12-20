@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#120c22">
+<title>Zombiings</title>
+<style>
+*{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+:root{--pc:#7fcf5a}
+html,body{margin:0;height:100%;background:#120c22;color:#e8e0c8;font-family:ui-monospace,Menlo,Consolas,monospace;overflow:hidden;overscroll-behavior:none}
+.screen{display:none;position:fixed;inset:0;flex-direction:column;padding:calc(env(safe-area-inset-top) + 8px) 14px calc(env(safe-area-inset-bottom) + 10px)}
+.screen.on{display:flex}
+h1{font-size:36px;letter-spacing:4px;color:#7fcf5a;text-shadow:3px 3px 0 #2a1a3a;text-align:center;margin:26px 0 6px}
+h2{font-size:22px;text-align:center;margin:18px 0 8px}
+.sub{text-align:center;opacity:.75;margin:6px 0 18px;line-height:1.4}
+.btn{font:inherit;font-weight:bold;font-size:22px;letter-spacing:2px;padding:16px;border:0;border-radius:0;background:#7fcf5a;color:#120c22;box-shadow:0 5px 0 #3d7a2a;margin:12px 0}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #3d7a2a}
+input{font:inherit;font-size:24px;padding:14px;border:3px solid #7fcf5a;background:#1e1436;color:#fff;text-transform:uppercase;border-radius:0;text-align:center;letter-spacing:3px;-webkit-user-select:text;user-select:text}
+.msg{color:#ff8a7a;text-align:center;min-height:1.4em}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;font-weight:bold;font-size:17px}
+.chip{display:inline-block;width:18px;height:18px;background:var(--pc);margin-right:8px;vertical-align:-3px;box-shadow:2px 2px 0 #000}
+.plist{list-style:none;padding:0;margin:8px 0;font-size:20px;font-weight:bold}
+.plist li{padding:9px 4px;border-bottom:2px dashed rgba(255,255,255,.12)}
+.plist li span{float:right;font-weight:normal;font-size:15px;opacity:.8;margin-top:3px}
+#pad{flex:1;margin:8px 0;border:3px dashed rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;text-align:center;color:rgba(255,255,255,.35);touch-action:none;line-height:1.6;transition:background .12s}
+#pad.ok{background:rgba(127,207,90,.22)}
+#pad.miss{background:rgba(255,90,80,.16)}
+#skills{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.sk{font:inherit;font-weight:bold;font-size:10px;padding:8px 1px 7px;background:#2a1f45;color:#e8e0c8;border:3px solid #3a2d5c;border-radius:0;display:flex;flex-direction:column;align-items:center;gap:3px;touch-action:none}
+.sk .i{font-size:18px;line-height:1}
+.sk .n{font-size:24px;line-height:1}
+.sk.sel{border-color:var(--pc);background:#3d2f62;box-shadow:inset 0 0 0 2px #000}
+.sk.empty{opacity:.35}
+.blink{animation:b 1s steps(2) infinite}
+@keyframes b{50%{opacity:.25}}
+</style>
+</head>
+<body>
+
+<div id="join" class="screen on">
+  <h1>ZOMBIINGS</h1>
+  <p class="sub">Skriv ditt namn och gå med.<br>Upp till fyra spelare.</p>
+  <input id="name" maxlength="8" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="characters" placeholder="NAMN">
+  <button class="btn" id="joinBtn">GÅ MED</button>
+  <p id="joinMsg" class="msg"></p>
+</div>
+
+<div id="conn" class="screen">
+  <h1>ZOMBIINGS</h1>
+  <p class="sub blink">Ansluter till skärmen…</p>
+</div>
+
+<div id="wait" class="screen">
+  <div class="top"><span><i class="chip"></i><b id="wName"></b></span><span id="wColor"></span></div>
+  <h2>Väntar på start</h2>
+  <ul id="wPlayers" class="plist"></ul>
+  <button class="btn" id="startBtn">STARTA</button>
+  <p class="sub" id="wHint"></p>
+</div>
+
+<div id="play" class="screen">
+  <div class="top"><span><i class="chip"></i><b id="pName"></b></span><span>RÄDDADE <b id="pSaved">0</b></span><span id="pTime"></span></div>
+  <div id="pad"><div><b>DRA</b> för att flytta siktet<br><b>TRYCK</b> för att ge förmågan<br><small>(eller tryck med ett andra finger)</small></div></div>
+  <div id="skills"></div>
+</div>
+
+<div id="end" class="screen">
+  <h1>RESULTAT</h1>
+  <ol id="results" class="plist"></ol>
+  <button class="btn" id="againBtn">NY RUNDA</button>
+  <p class="sub" id="eHint"></p>
+</div>
+
+<script>
+// Phone controller for Zombiings. The same page is handed out by the web server and by the Apple TV app.
+const WSPORT = __WSPORT__; // filled in by the server that hands out this page
+const SKILLS = [["GNAGARE","»"],["GRÄVARE","▼"],["ARMBRO","◢"],["HJÄRNLÖS","■"],["STINKBOMB","✸"]];
+const SENS = 0.55;
+const $ = id => document.getElementById(id);
+
+let ws = null, sel = 0, lastInv = [0,0,0,0,0];
+let joined = sessionStorage.getItem('zjoined') === '1';
+let pid = localStorage.getItem('zpid');
+if (!pid) { pid = Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem('zpid', pid); }
+$('name').value = localStorage.getItem('zname') || '';
+
+function show(id) { document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id)); }
+function send(o) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); }
+function esc(s) { return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+function connect() {
+  ws = new WebSocket('ws://' + location.hostname + ':' + WSPORT + '/ws');
+  ws.onopen = () => { if (joined) send({t:'join', name: localStorage.getItem('zname') || '', pid}); };
+  ws.onmessage = ev => { let m; try { m = JSON.parse(ev.data); } catch (e) { return; } handle(m); };
+  ws.onclose = () => { ws = null; if (joined) show('conn'); setTimeout(connect, 1000); };
+}
+
+function handle(m) {
+  if (m.t === 'state') render(m);
+  else if (m.t === 'full') {
+    joined = false; sessionStorage.removeItem('zjoined');
+    show('join'); $('joinMsg').textContent = m.msg || '';
+    if (m.retry) setTimeout(() => { if (!joined && $('joinMsg').textContent) doJoin(true); }, 3000);
+  }
+  else if (m.t === 'ev') feedback(m.e);
+}
+
+function render(s) {
+  joined = true; sessionStorage.setItem('zjoined', '1'); $('joinMsg').textContent = '';
+  document.documentElement.style.setProperty('--pc', s.color);
+  if (s.phase === 'lobby') {
+    show('wait');
+    $('wName').textContent = s.name; $('wColor').textContent = s.colorName;
+    $('wPlayers').innerHTML = s.players.map(p => '<li><i class="chip" style="background:' + p.color + '"></i>' + esc(p.name) + '</li>').join('');
+    $('startBtn').style.display = s.host ? '' : 'none';
+    $('wHint').textContent = s.host ? 'Du är värd. Starta när alla är med!' : 'Värden startar spelet.';
+  } else if (s.phase === 'playing') {
+    show('play');
+    $('pName').textContent = s.name;
+    $('pSaved').textContent = s.saved || 0;
+    const t = s.time || 0; $('pTime').textContent = Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0');
+    if (typeof s.sel === 'number') sel = s.sel;
+    updateSkills(s.inv);
+  } else if (s.phase === 'results') {
+    show('end');
+    $('results').innerHTML = (s.results || []).map(r => '<li><i class="chip" style="background:' + r.color + '"></i>' + esc(r.name) + '<span>' + r.saved + ' räddade · ' + r.dead + ' döda</span></li>').join('');
+    $('againBtn').style.display = s.host ? '' : 'none';
+    $('eHint').textContent = s.host ? '' : 'Väntar på att värden startar nästa runda…';
+  }
+}
+
+const skillBtns = SKILLS.map(([name, icon], i) => {
+  const b = document.createElement('button');
+  b.className = 'sk';
+  b.innerHTML = '<span class="i">' + icon + '</span><span class="n">0</span><span>' + name + '</span>';
+  b.addEventListener('pointerdown', e => { e.preventDefault(); sel = i; send({t:'skill', k:i}); updateSkills(); buzz(8); });
+  $('skills').appendChild(b);
+  return b;
+});
+function updateSkills(inv) {
+  if (inv) lastInv = inv;
+  skillBtns.forEach((b, i) => {
+    b.querySelector('.n').textContent = lastInv[i];
+    b.classList.toggle('sel', i === sel);
+    b.classList.toggle('empty', lastInv[i] === 0);
+  });
+}
+
+// Touchpad: one finger moves the sight, a quick tap (or a second finger) uses the skill.
+const pad = $('pad');
+const ptrs = new Map();
+let mover = null, multi = false, acc = {x:0, y:0};
+pad.addEventListener('pointerdown', e => {
+  e.preventDefault();
+  try { pad.setPointerCapture(e.pointerId); } catch (_) {}
+  ptrs.set(e.pointerId, {x:e.clientX, y:e.clientY, moved:0, t:performance.now()});
+  if (mover === null) mover = e.pointerId; else { multi = true; send({t:'tap'}); }
+  wake();
+});
+pad.addEventListener('pointermove', e => {
+  const p = ptrs.get(e.pointerId); if (!p) return;
+  const dx = e.clientX - p.x, dy = e.clientY - p.y;
+  p.x = e.clientX; p.y = e.clientY; p.moved += Math.abs(dx) + Math.abs(dy);
+  if (e.pointerId !== mover) return;
+  const f = SENS * (0.6 + Math.min(1.6, Math.hypot(dx, dy) / 12));
+  acc.x += dx * f; acc.y += dy * f;
+});
+function release(e) {
+  const p = ptrs.get(e.pointerId); if (!p) return;
+  ptrs.delete(e.pointerId);
+  if (e.type === 'pointerup' && !multi && p.moved < 12 && performance.now() - p.t < 280) send({t:'tap'});
+  if (e.pointerId === mover) mover = ptrs.size ? ptrs.keys().next().value : null;
+  if (ptrs.size === 0) multi = false;
+}
+pad.addEventListener('pointerup', release);
+pad.addEventListener('pointercancel', release);
+(function loop() {
+  if (acc.x || acc.y) { send({t:'move', dx: Math.round(acc.x * 100) / 100, dy: Math.round(acc.y * 100) / 100}); acc.x = acc.y = 0; }
+  requestAnimationFrame(loop);
+})();
+
+function buzz(p) { if (navigator.vibrate) navigator.vibrate(p); }
+function feedback(e) {
+  if (e === 'ok') buzz(25); else if (e === 'brain') buzz([30, 50, 30]); else if (e === 'miss') buzz(6);
+  const cls = e === 'miss' ? 'miss' : 'ok';
+  pad.classList.add(cls); setTimeout(() => pad.classList.remove(cls), 140);
+}
+
+let lock = null;
+async function wake() {
+  try { if ('wakeLock' in navigator && !lock) { lock = await navigator.wakeLock.request('screen'); lock.addEventListener('release', () => { lock = null; }); } } catch (_) {}
+}
+
+function doJoin(quiet) {
+  const n = $('name').value.trim().toUpperCase().slice(0, 8);
+  localStorage.setItem('zname', n);
+  joined = true; sessionStorage.setItem('zjoined', '1');
+  if (ws && ws.readyState === 1) send({t:'join', name:n, pid}); else show('conn');
+  if (!quiet) wake();
+}
+$('joinBtn').onclick = () => doJoin(false);
+$('name').addEventListener('keydown', e => { if (e.key === 'Enter') doJoin(false); });
+$('startBtn').onclick = () => send({t:'start'});
+$('againBtn').onclick = () => send({t:'start'});
+document.addEventListener('touchmove', e => { if (e.target.tagName !== 'INPUT') e.preventDefault(); }, {passive:false});
+
+if (joined) show('conn');
+connect();
+</script>
+</body>
+</html>

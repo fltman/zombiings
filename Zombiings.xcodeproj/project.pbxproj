@@ -1,0 +1,377 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		05AC6082E78BCBA3F28D6A9E /* controller.html in Resources */ = {isa = PBXBuildFile; fileRef = 1042EFC939ECEBE5BA84B5CF /* controller.html */; };
+		1B37E57FE6AC8A95F8027AC0 /* core.js in Resources */ = {isa = PBXBuildFile; fileRef = A2E4080B8E62A0485348C092 /* core.js */; };
+		4A0ABFC89FAB7803DF14C0D2 /* AudioPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D246734E2AD8D86BEAFEAE7 /* AudioPlayer.swift */; };
+		ACE2A3030028730C760928E2 /* GameScene.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6573959358EF56CC7A0AD765 /* GameScene.swift */; };
+		BA2DCF8BFB03447DE183BED1 /* CoreBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 84FD18AEE060D5464B172EB9 /* CoreBridge.swift */; };
+		D151EDFFEE12F64D0D7B2D89 /* ControllerServer.swift in Sources */ = {isa = PBXBuildFile; fileRef = EFD0AC190973D2215DE1BE9B /* ControllerServer.swift */; };
+		EBCC4840DEA8325CA6278FB4 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8B9E1BF784FEE87B68F1FB08 /* AppDelegate.swift */; };
+		F00AACF0013FC9C40C243090 /* assets in Resources */ = {isa = PBXBuildFile; fileRef = BEFEF1FCA2F8CA4146B61845 /* assets */; };
+		F2A40583E086967A0B1D51AD /* QRCode.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE5B8661EE256738553A8378 /* QRCode.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		0D246734E2AD8D86BEAFEAE7 /* AudioPlayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioPlayer.swift; sourceTree = "<group>"; };
+		1042EFC939ECEBE5BA84B5CF /* controller.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = controller.html; sourceTree = "<group>"; };
+		24A39D10C7A156F41F14DEB3 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		6573959358EF56CC7A0AD765 /* GameScene.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameScene.swift; sourceTree = "<group>"; };
+		768F0E99AE8E7A0AD236C220 /* Zombiings.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Zombiings.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		84FD18AEE060D5464B172EB9 /* CoreBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoreBridge.swift; sourceTree = "<group>"; };
+		8B9E1BF784FEE87B68F1FB08 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		A2E4080B8E62A0485348C092 /* core.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = core.js; sourceTree = "<group>"; };
+		AE5B8661EE256738553A8378 /* QRCode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QRCode.swift; sourceTree = "<group>"; };
+		BEFEF1FCA2F8CA4146B61845 /* assets */ = {isa = PBXFileReference; lastKnownFileType = folder; path = assets; sourceTree = SOURCE_ROOT; };
+		EFD0AC190973D2215DE1BE9B /* ControllerServer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ControllerServer.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		7017BEDFFB2FF09603B66D70 = {
+			isa = PBXGroup;
+			children = (
+				BEFEF1FCA2F8CA4146B61845 /* assets */,
+				ACDB5958C7C15DAC04E44B64 /* AppleTV */,
+				9274FF44FF0641A847C0DD3F /* dist */,
+				7A242A18D1E57482E129FAA1 /* phone */,
+				B58619D312D1ED03836695EE /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		7A242A18D1E57482E129FAA1 /* phone */ = {
+			isa = PBXGroup;
+			children = (
+				1042EFC939ECEBE5BA84B5CF /* controller.html */,
+			);
+			path = phone;
+			sourceTree = "<group>";
+		};
+		9274FF44FF0641A847C0DD3F /* dist */ = {
+			isa = PBXGroup;
+			children = (
+				A2E4080B8E62A0485348C092 /* core.js */,
+			);
+			path = dist;
+			sourceTree = "<group>";
+		};
+		ACDB5958C7C15DAC04E44B64 /* AppleTV */ = {
+			isa = PBXGroup;
+			children = (
+				8B9E1BF784FEE87B68F1FB08 /* AppDelegate.swift */,
+				0D246734E2AD8D86BEAFEAE7 /* AudioPlayer.swift */,
+				EFD0AC190973D2215DE1BE9B /* ControllerServer.swift */,
+				84FD18AEE060D5464B172EB9 /* CoreBridge.swift */,
+				6573959358EF56CC7A0AD765 /* GameScene.swift */,
+				24A39D10C7A156F41F14DEB3 /* Info.plist */,
+				AE5B8661EE256738553A8378 /* QRCode.swift */,
+			);
+			path = AppleTV;
+			sourceTree = "<group>";
+		};
+		B58619D312D1ED03836695EE /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				768F0E99AE8E7A0AD236C220 /* Zombiings.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		CCD2FCC747187F75F7ED8F7D /* Zombiings */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 4DA9BBA6E5D83666B1C93769 /* Build configuration list for PBXNativeTarget "Zombiings" */;
+			buildPhases = (
+				9068B2BFEFD775243797A40E /* Bygg spelkärnan (core.js) */,
+				86C6C8963F8B01D997DBF0BD /* Sources */,
+				1D221E79A8CD2A8D9A158D11 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Zombiings;
+			packageProductDependencies = (
+			);
+			productName = Zombiings;
+			productReference = 768F0E99AE8E7A0AD236C220 /* Zombiings.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		F879DC9A353D990D5FA9A8BE /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					CCD2FCC747187F75F7ED8F7D = {
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = FEFD47DD8AF0EFB343308BE3 /* Build configuration list for PBXProject "Zombiings" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 7017BEDFFB2FF09603B66D70;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = B58619D312D1ED03836695EE /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				CCD2FCC747187F75F7ED8F7D /* Zombiings */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		1D221E79A8CD2A8D9A158D11 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F00AACF0013FC9C40C243090 /* assets in Resources */,
+				05AC6082E78BCBA3F28D6A9E /* controller.html in Resources */,
+				1B37E57FE6AC8A95F8027AC0 /* core.js in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		9068B2BFEFD775243797A40E /* Bygg spelkärnan (core.js) */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Bygg spelkärnan (core.js)";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "export PATH=\"/opt/homebrew/bin:/usr/local/bin:$PATH\"\ncd \"$SRCROOT\"\nif ! command -v npm >/dev/null; then\n  echo \"error: npm hittades inte – installera Node.js (brew install node)\"\n  exit 1\nfi\n[ -d node_modules ] || npm install --no-audit --no-fund\nnpm run --silent build:core\n";
+		};
+/* End PBXShellScriptBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		86C6C8963F8B01D997DBF0BD /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				EBCC4840DEA8325CA6278FB4 /* AppDelegate.swift in Sources */,
+				4A0ABFC89FAB7803DF14C0D2 /* AudioPlayer.swift in Sources */,
+				D151EDFFEE12F64D0D7B2D89 /* ControllerServer.swift in Sources */,
+				BA2DCF8BFB03447DE183BED1 /* CoreBridge.swift in Sources */,
+				ACE2A3030028730C760928E2 /* GameScene.swift in Sources */,
+				F2A40583E086967A0B1D51AD /* QRCode.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		3BF5963282D33D9B9C34CE3D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MARKETING_VERSION = 0.1;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = appletvos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		4F11441E52F932CC4CBFD6C0 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = "App Icon & Top Shelf Image";
+				ASSETCATALOG_COMPILER_LAUNCHIMAGE_NAME = LaunchImage;
+				CODE_SIGN_STYLE = Automatic;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				INFOPLIST_FILE = AppleTV/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.andersbj.zombiings;
+				PRODUCT_NAME = Zombiings;
+				SDKROOT = appletvos;
+				TARGETED_DEVICE_FAMILY = 3;
+				TVOS_DEPLOYMENT_TARGET = 17.0;
+			};
+			name = Debug;
+		};
+		50757E299CDF34C585EDF07A /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MARKETING_VERSION = 0.1;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = appletvos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		B1A78E72C341B66B246CDF4C /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = "App Icon & Top Shelf Image";
+				ASSETCATALOG_COMPILER_LAUNCHIMAGE_NAME = LaunchImage;
+				CODE_SIGN_STYLE = Automatic;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				INFOPLIST_FILE = AppleTV/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.andersbj.zombiings;
+				PRODUCT_NAME = Zombiings;
+				SDKROOT = appletvos;
+				TARGETED_DEVICE_FAMILY = 3;
+				TVOS_DEPLOYMENT_TARGET = 17.0;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		4DA9BBA6E5D83666B1C93769 /* Build configuration list for PBXNativeTarget "Zombiings" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4F11441E52F932CC4CBFD6C0 /* Debug */,
+				B1A78E72C341B66B246CDF4C /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		FEFD47DD8AF0EFB343308BE3 /* Build configuration list for PBXProject "Zombiings" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				3BF5963282D33D9B9C34CE3D /* Debug */,
+				50757E299CDF34C585EDF07A /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = F879DC9A353D990D5FA9A8BE /* Project object */;
+}

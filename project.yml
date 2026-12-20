@@ -1,0 +1,53 @@
+name: Zombiings
+options:
+  bundleIdPrefix: com.andersbj
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "0.1"
+    CURRENT_PROJECT_VERSION: "1"
+targets:
+  Zombiings:
+    type: application
+    platform: tvOS
+    deploymentTarget: "17.0"
+    sources:
+      - path: AppleTV
+      # The shared game core and the phone page are built/kept outside the app folder.
+      - path: dist/core.js
+        buildPhase: resources
+      - path: phone/controller.html
+        buildPhase: resources
+      # Sound effects and music, kept as a folder so the app finds them under assets/audio/.
+      - path: assets
+        type: folder
+        buildPhase: resources
+    preBuildScripts:
+      - name: Bygg spelkärnan (core.js)
+        basedOnDependencyAnalysis: false
+        script: |
+          export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
+          cd "$SRCROOT"
+          if ! command -v npm >/dev/null; then
+            echo "error: npm hittades inte – installera Node.js (brew install node)"
+            exit 1
+          fi
+          [ -d node_modules ] || npm install --no-audit --no-fund
+          npm run --silent build:core
+    info:
+      path: AppleTV/Info.plist
+      properties:
+        CFBundleDisplayName: Zombiings
+        UIRequiredDeviceCapabilities: [arm64]
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        NSLocalNetworkUsageDescription: Zombiings använder det lokala nätverket så att mobilerna kan ansluta som handkontroller.
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.andersbj.zombiings
+        PRODUCT_NAME: Zombiings
+        CODE_SIGN_STYLE: Automatic
+        TARGETED_DEVICE_FAMILY: "3"
+        ENABLE_USER_SCRIPT_SANDBOXING: NO
+    scheme: {}

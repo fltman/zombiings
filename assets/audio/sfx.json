@@ -1,0 +1,22 @@
+{
+  "_comment": "Prompts for ElevenLabs sound generation (npm run sfx). 'win' comes from Suno and is not listed here.",
+  "spawn":   { "seconds": 1.5, "text": "Heavy stone crypt door creaking open, short, spooky, cartoon horror game" },
+  "gnag":    { "seconds": 1.0, "text": "Cartoon zombie gnawing and chomping into dirt, short crunchy bite, comedic" },
+  "grav":    { "seconds": 1.0, "text": "Cartoon shovel digging into soft soil, single short scoop, comedic game sound" },
+  "bro":     { "seconds": 1.0, "text": "Bones rattling and clicking together, short, cartoon skeleton, comedic" },
+  "block":   { "seconds": 1.0, "text": "Confused zombie grunt saying huh, short, comedic, cartoon voice" },
+  "fuse":    { "seconds": 1.0, "text": "Short fuse being lit, quick sizzle and hiss, cartoon" },
+  "crunch":  { "seconds": 0.5, "text": "Very short dirt crunch, small scrape of soil, close up" },
+  "brick":   { "seconds": 0.5, "text": "Single short hollow bone click, dry wooden tock" },
+  "tick":    { "seconds": 0.5, "text": "Single comical clock tick, short and sharp" },
+  "explode": { "seconds": 1.8, "text": "Cartoon stink bomb explosion, wet squelchy fart boom with debris, comedic, punchy" },
+  "splat":   { "seconds": 0.8, "text": "Wet cartoon splat, something squishy hitting the ground, comedic" },
+  "sludge":  { "seconds": 1.0, "text": "Falling into bubbling toxic green sludge, gloopy plop and bubbles, cartoon" },
+  "saved":   { "seconds": 1.2, "text": "Happy cartoon zombie munching brains, satisfied mmm with a chomp" },
+  "brain":   { "seconds": 0.8, "text": "Squishy slurpy pickup sound, cartoon, bright and satisfying" },
+  "groan":   { "seconds": 2.0, "text": "Distant zombie groan, low and drawn out, slightly comedic, horror game ambience" },
+  "count":   { "seconds": 0.5, "text": "Retro 8-bit arcade countdown beep, single short square wave blip" },
+  "go":      { "seconds": 1.0, "text": "Retro 8-bit arcade start sound, rising square wave fanfare blip, energetic" },
+  "end":     { "seconds": 2.5, "text": "Single church bell toll in a foggy graveyard, deep and spooky" },
+  "join":    { "seconds": 0.8, "text": "Cheerful ghostly whoosh with a pop, cartoon, player joined game" }
+}

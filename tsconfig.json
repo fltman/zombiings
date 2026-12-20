@@ -1,0 +1,14 @@
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "lib": ["ES2020"],
+    "strict": true,
+    "noEmit": true,
+    "isolatedModules": false,
+    "skipLibCheck": true,
+    "types": []
+  },
+  "include": ["core/**/*.ts"]
+}

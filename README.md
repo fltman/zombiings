@@ -1,0 +1,73 @@
+# Zombiings
+
+Ett partyspel för upp till fyra spelare på samma skärm. Varje spelare leder sin hord av zombier från
+sin krypta till hjärnfabriken längst ner på banan genom att ge enskilda zombier förmågor. Mobilerna
+är handkontroller: man skannar QR-koden på TV:n och spelar i webbläsaren, ingen app behövs.
+
+## Spela
+
+**Webbversionen** (en dator kopplad till TV:n):
+
+```bash
+npm install
+npm start
+```
+
+Öppna `http://localhost:47800` på datorn och tryck **F** för helskärm. Mobilerna skannar QR-koden.
+
+**Apple TV:** öppna `Zombiings.xcodeproj` i Xcode och kör schemat *Zombiings*. Spelkärnan byggs
+automatiskt i ett byggsteg (det kräver Node.js). För att köra på en riktig Apple TV väljer du ditt
+team under *Signing & Capabilities*.
+
+Projektfilen genereras med XcodeGen från `project.yml`. Efter ändringar där: `xcodegen generate`.
+
+## Så spelar man
+
+- Den som ansluter först blir **värd** och startar rundan från mobilen. På Apple TV går det också
+  med fjärrkontrollen, på webben med Enter.
+- **Dra** på mobilens yta för att flytta siktet. **Tryck** för att ge den valda förmågan till din
+  närmaste zombie (eller tryck med ett andra finger medan du drar).
+- Zombierna väntar på kryptans platta tills du gör ditt första drag.
+- Plocka **hjärnor** på banan för att få fler förmågor. Fall från för hög höjd och sörjan på botten
+  är dödliga. En runda är 4 minuter, och den som räddar flest vinner.
+
+| Förmåga | Vad den gör |
+|---|---|
+| Gnagare | Tuggar sig vågrätt genom jord |
+| Grävare | Gräver rakt ner |
+| Armbro | Bygger en stigande bro av sina armar |
+| Hjärnlös | Står still och vänder alla som kommer, även motståndarnas |
+| Stinkbomb | Exploderar efter 3 sekunder och tar med sig jord och zombier i närheten |
+
+Grå sten går inte att gräva i. Testa utan mobiler på webben: **L** lägger till en muspelare,
+**1–5** väljer förmåga och klick använder den.
+
+## Ljud och musik
+
+Ljudfilerna ligger i `assets/audio/` och används av båda versionerna. Saknas en fil blir det bara
+tyst där.
+
+- `sfx/<namn>.mp3`: ljudeffekterna, gjorda med ElevenLabs. Prompterna står i `assets/audio/sfx.json`.
+  Lägg `ELEVENLABS_API_KEY=...` i en `.env` i projektroten och kör `npm run sfx`, så skapas de ljud
+  som saknas. `npm run sfx -- --force explode` gör om ett ljud.
+- `sfx/win.mp3`: vinstjingeln, från Suno.
+- `music/lobby.mp3` och `music/game.mp3`: musiken, från Suno. Den loopar och tonas över vid byte.
+
+Webbläsare spelar inget ljud förrän någon har tryckt på sidan, så lobbyn visar
+"TRYCK PÅ EN TANGENT FÖR LJUD" tills dess.
+
+## Hur det hänger ihop
+
+```
+core/      Spelkärnan i TypeScript: regler, banor, grafik, lobby. Byggs till dist/core.js.
+web/       Node-server: spelskärmen (/), mobilsidan (/m) och vidarebefordran över WebSocket.
+AppleTV/   Swift-skal: kör dist/core.js i JavaScriptCore, visar bilden och har egen server för mobilerna.
+phone/     Mobilsidan, som båda versionerna använder.
+tools/     sim.ts: kör rundor utan skärm, mäter balansen och sparar skärmbilder (npm run sim).
+```
+
+Spelreglerna finns bara i `core/`, så webben och Apple TV beter sig alltid likadant.
+Kärnan rör aldrig nätverket själv: skalen skickar in meddelanden och hämtar ut det som ska skickas
+(`drainOutbox`).
+
+Portar: webben använder 47800. Apple TV använder 47800 (sidan) och 47801 (WebSocket).
