@@ -41,6 +41,9 @@ targets:
       path: AppleTV/Info.plist
       properties:
         CFBundleDisplayName: Zombiings
+        UILaunchScreen:
+          UIImageName: LaunchImage
+          UIImageRespectsSafeAreaInsets: false
         UIRequiredDeviceCapabilities: [arm64]
         UIApplicationSceneManifest:
           UIApplicationSupportsMultipleScenes: false

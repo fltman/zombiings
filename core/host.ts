@@ -7,7 +7,9 @@ import { Renderer, type Platform, type QRMatrix } from './renderer';
 import { GameWorld, HEIGHT, SFX_NAMES, SKILL_COUNT, WIDTH, type SfxName, type Skill } from './world';
 
 /** Music tracks the shells play from assets/audio/music/<name>.mp3, looping. */
-export const MUSIC_NAMES = ['lobby', 'game'] as const;
+export /** The splash screen with the logo after launch (4 seconds). */
+const SPLASH_FRAMES = 240;
+const MUSIC_NAMES = ['lobby', 'game'] as const;
 
 type Phase = 'lobby' | 'playing' | 'results';
 
@@ -39,6 +41,8 @@ export class Host {
   private sounds: SfxName[] = [];
   private lastGrid = ['', '', '', ''];
   private audioLocked = false;
+  /** Frames of the splash screen shown so far. */
+  private splash = 0;
 
   constructor(readonly platform: Platform) {}
 
@@ -63,14 +67,16 @@ export class Host {
 
   /** Draws the current screen; returns RGBA bytes (width × height × 4). */
   render(): Uint8Array {
-    if (this.phase === 'lobby') {
+    if (this.phase === 'lobby' && this.splash < SPLASH_FRAMES) {
+      this.renderer.drawSplash(this.splash);
+    } else if (this.phase === 'lobby') {
       const host = this.hostSlot();
       const infos = this.slots.map((s, i) => (s ? { name: s.name, isHost: host === i } : null));
       this.renderer.drawLobby(infos, this.qr, this.url, this.networkError, this.frame, this.platform, this.audioLocked);
     } else if (this.world && this.phase === 'playing') {
       this.renderer.drawWorld(this.world, this.roundNames);
     } else if (this.world) {
-      this.renderer.drawResults(this.world, this.roundNames, this.frame);
+      this.renderer.drawResults(this.world, this.roundNames, this.frame, this.qr);
     }
     return this.fb.bytes;
   }
@@ -174,6 +180,10 @@ export class Host {
           this.broadcastState();
         }
         break;
+      case 'lobby':
+        // Between rounds the host can go back to the lobby, where the big QR code invites more players.
+        if (slot >= 0 && slot === this.hostSlot() && this.phase === 'results') this.toLobby();
+        break;
       case 'abort':
         // The host ends the round for everyone.
         if (slot >= 0 && slot === this.hostSlot() && this.phase === 'playing') this.endRound();
@@ -200,15 +210,26 @@ export class Host {
     }
   }
 
-  /** Menu on the Apple TV remote, or Escape on the web host: ends a round. Returns whether it did. */
+  /**
+   * Menu on the Apple TV remote, or Escape on the web host: ends a round, or goes from the results
+   * back to the lobby. Returns whether it did something (in the lobby, Menu leaves the app).
+   */
   remoteAbort(): boolean {
-    if (this.phase !== 'playing') return false;
-    this.endRound();
+    if (this.phase === 'playing') this.endRound();
+    else if (this.phase === 'results') this.toLobby();
+    else return false;
     return true;
+  }
+
+  private toLobby(): void {
+    this.phase = 'lobby';
+    this.frame = 0;
+    this.broadcastState();
   }
 
   /** Apple TV remote, or Enter on the web host. */
   remoteStart(): void {
+    if (this.splash < SPLASH_FRAMES) { this.splash = SPLASH_FRAMES; return; } // skips the splash
     if (this.phase !== 'playing' && this.slots.some((s) => s)) this.startRound();
   }
 
@@ -240,6 +261,10 @@ export class Host {
 
   private tick(): void {
     this.frame++;
+    if (this.splash < SPLASH_FRAMES) {
+      if (this.splash === 20) this.sounds.push('spawn');
+      if (++this.splash === SPLASH_FRAMES) this.frame = 0;
+    }
     if (this.phase !== 'playing' || !this.world) return;
     this.world.step();
     this.flushEvents();

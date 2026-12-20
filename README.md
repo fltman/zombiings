@@ -29,6 +29,8 @@ Projektfilen genereras med XcodeGen från `project.yml`. Efter ändringar där: 
   (den markeras på TV:n) och **tryck på en förmåga** för att ge den till den valda zombien.
 - **✕** uppe till höger avslutar: *Bye bye* gör att alla dina kvarvarande zombier stinkbombar, och
   värden kan också avsluta rundan för alla. På Apple TV avslutar Menu-knappen rundan, på webben Esc.
+- Mellan rundorna visar resultatskärmen en liten QR-kod för nya spelare, och värden kan trycka
+  **Visa QR-kod** för att gå tillbaka till lobbyn (Menu på fjärrkontrollen, Esc på webben).
 - Zombierna väntar på kryptans platta tills du gör ditt första drag.
 - Plocka **hjärnor** på banan för att få fler förmågor. Fall från för hög höjd och sörjan på botten
   är dödliga. En runda är 4 minuter, och den som räddar flest vinner.
@@ -85,3 +87,12 @@ Portar: webben använder 47800. Apple TV använder 47800 (sidan) och 47801 (WebS
 `npm run icon` ritar ikonerna med spelets egen pixelgrafik: Apple TV-ikonen i tre lager (natthimmel,
 zombier och titel), Top Shelf-bilderna i `AppleTV/Assets.xcassets`, och `web/public/icon.png` som
 webben och mobilsidan visar som flikikon och hemskärmsikon.
+
+## Produktvideo
+
+`npm run video` gör en cirka en minut lång produktvideo med riktigt spelande i 1920 × 1080 och
+60 bilder/s: `dist/video/zombiings.mp4`. En datorspelare (`tools/video/bot.ts`) spelar rundorna,
+och skriptet letar själv fram bra ögonblick för varje förmåga och zoomar in på dem. Mobilen visas
+bredvid TV-bilden (skärmdumpar av den riktiga mobilsidan från Chrome). Ljudet är spelets egna
+effekter, Suno-musiken och en svensk speaker från ElevenLabs (Eleven v4), som skapas med
+`npm run video:vo` (behöver `ELEVENLABS_API_KEY`). Manuset finns i `tools/video-vo.mjs`.

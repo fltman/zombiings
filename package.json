@@ -3,14 +3,16 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Zombiings – ett partyspel för upp till fyra spelare med mobilerna som handkontroller",
+  "description": "Zombiings \u2013 ett partyspel f\u00f6r upp till fyra spelare med mobilerna som handkontroller",
   "scripts": {
     "build:core": "esbuild core/index.ts --bundle --format=iife --global-name=Zombiings --target=es2020 --outfile=dist/core.js",
     "check": "tsc --noEmit",
     "start": "npm run build:core && node web/server.mjs",
     "sim": "esbuild tools/sim.ts --bundle --platform=node --format=esm --outfile=dist/sim.mjs && node dist/sim.mjs",
     "sfx": "node tools/make-sfx.mjs",
-    "icon": "esbuild tools/icon.ts --bundle --platform=node --format=esm --outfile=dist/icon.mjs --log-level=warning && node dist/icon.mjs"
+    "icon": "esbuild tools/icon.ts --bundle --platform=node --format=esm --outfile=dist/icon.mjs --log-level=warning && node dist/icon.mjs",
+    "video": "esbuild tools/video/make.ts --bundle --platform=node --format=esm --log-level=warning --outfile=dist/video/make.mjs && node dist/video/make.mjs",
+    "video:vo": "node tools/video-vo.mjs"
   },
   "dependencies": {
     "qrcode-generator": "^2.0.4",

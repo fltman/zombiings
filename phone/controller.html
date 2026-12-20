@@ -106,6 +106,7 @@ input{font:inherit;font-size:24px;padding:14px;border:3px solid #7fcf5a;backgrou
   <h1>RESULTAT</h1>
   <ol id="results" class="plist"></ol>
   <button class="btn" id="againBtn">NY RUNDA</button>
+  <button class="btn dim" id="lobbyBtn">VISA QR-KOD FÖR NYA SPELARE</button>
   <p class="sub" id="eHint"></p>
 </div>
 
@@ -178,6 +179,7 @@ function render(s) {
     show('end');
     $('results').innerHTML = (s.results || []).map(r => '<li><i class="chip" style="background:' + r.color + '"></i>' + esc(r.name) + '<span>' + r.saved + ' räddade · ' + r.dead + ' döda</span></li>').join('');
     $('againBtn').style.display = s.host ? '' : 'none';
+    $('lobbyBtn').style.display = s.host ? '' : 'none';
     $('eHint').textContent = s.host ? '' : 'Väntar på att värden startar nästa runda…';
   }
 }
@@ -298,6 +300,7 @@ $('joinBtn').onclick = () => doJoin(false);
 $('name').addEventListener('keydown', e => { if (e.key === 'Enter') doJoin(false); });
 $('startBtn').onclick = () => send({t:'start'});
 $('againBtn').onclick = () => send({t:'start'});
+$('lobbyBtn').onclick = () => send({t:'lobby'});
 $('quitBtn').onclick = () => {
   $('askTitle').textContent = isHost ? 'Avsluta?' : 'Säga bye bye?';
   $('askAbort').style.display = isHost ? '' : 'none';

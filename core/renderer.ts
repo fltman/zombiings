@@ -4,6 +4,7 @@ import {
   type Palette, type Pixel, type SpriteArt,
 } from './gfx';
 import { makeBackground, type GridPoint } from './level';
+import { drawLogo } from './logo';
 import { GameWorld, SLUDGE_LINE, START_DELAY, type Zombie } from './world';
 
 export interface SlotInfo {
@@ -31,35 +32,55 @@ export class Renderer {
 
   constructor(readonly fb: Framebuffer) {}
 
+  // ---- Splash --------------------------------------------------------------------------------
+
+  /** The first seconds after launch: the logo drops in letter by letter and starts to drip. */
+  drawSplash(tick: number): void {
+    const fb = this.fb, W = fb.width, H = fb.height;
+    fb.pixels.set(this.lobbyBg());
+    if (tick >= 0) drawLogo(fb, W / 2, 170, 11, { tick });
+    if (tick > 90) {
+      const c = tick < 110 ? mix(rgb(40, 28, 38), rgb(255, 236, 140), (tick - 90) / 20) : rgb(255, 236, 140);
+      Font.drawCentered(fb, 'ETT PARTYSPEL FÖR UPP TILL FYRA', W / 2, 330, c, 3, SHADOW);
+    }
+    if (tick >= 0) this.drawParade(tick, 6);
+  }
+
+  private lobbyBg(): Uint32Array {
+    if (!this.lobbyBackground) {
+      const fb = this.fb, W = fb.width, H = fb.height;
+      const bg = makeBackground(W, H, 4242, 840);
+      for (let y = H - 16; y < H; y++) bg.fill(y < H - 14 ? rgb(70, 52, 60) : rgb(40, 28, 38), y * W, (y + 1) * W);
+      this.lobbyBackground = bg;
+    }
+    return this.lobbyBackground;
+  }
+
+  private drawParade(tick: number, count: number): void {
+    const fb = this.fb, W = fb.width, H = fb.height;
+    const span = W + 80;
+    for (let k = 0; k < count; k++) {
+      const x = ((tick + ((k * span) / count) | 0) % span) - 40;
+      const art = (((tick / 8) | 0) + k) % 2 === 0 ? Sprites.walkA : Sprites.walkB;
+      fb.draw(art, x - 6, H - 36, this.palettes[k % 4]);
+    }
+  }
+
   // ---- Lobby ---------------------------------------------------------------------------------
 
   drawLobby(
     slots: (SlotInfo | null)[], qr: QRMatrix | null, url: string, error: string | null, tick: number, platform: Platform,
     audioLocked = false,
   ): void {
-    const fb = this.fb, W = fb.width, H = fb.height;
-    if (!this.lobbyBackground) {
-      const bg = makeBackground(W, H, 4242, 840);
-      for (let y = H - 16; y < H; y++) bg.fill(y < H - 14 ? rgb(70, 52, 60) : rgb(40, 28, 38), y * W, (y + 1) * W);
-      this.lobbyBackground = bg;
-    }
-    fb.pixels.set(this.lobbyBackground);
+    const fb = this.fb, W = fb.width;
+    fb.pixels.set(this.lobbyBg());
 
-    Font.drawCentered(fb, 'ZOMBIINGS', W / 2, 20, GREEN, 8, SHADOW);
+    drawLogo(fb, W / 2, 18, 5, { sway: tick });
     Font.drawCentered(fb, 'SKANNA KODEN MED MOBILEN FÖR ATT VARA MED', W / 2, 92, rgb(226, 214, 190), 2);
 
     const qrLeft = 80, qrTop = 128;
     if (qr) {
-      const quiet = 2;
-      const scale = Math.max(4, Math.min(8, Math.floor(264 / (qr.size + quiet * 2))));
-      const box = (qr.size + quiet * 2) * scale;
-      fb.fillRect(qrLeft - 4, qrTop - 4, box + 8, box + 8, GREEN);
-      fb.fillRect(qrLeft, qrTop, box, box, WHITE);
-      for (let my = 0; my < qr.size; my++) {
-        for (let mx = 0; mx < qr.size; mx++) {
-          if (qr.bits[my * qr.size + mx]) fb.fillRect(qrLeft + (mx + quiet) * scale, qrTop + (my + quiet) * scale, scale, scale, BLACK);
-        }
-      }
+      const box = this.drawQR(qr, qrLeft, qrTop, 264);
       const shortURL = url.replace(/^https?:\/\//, '').replace(/\/$/, '');
       Font.drawCentered(fb, shortURL, qrLeft + ((box / 2) | 0), qrTop + box + 16, rgb(200, 190, 170), 2);
     } else {
@@ -90,13 +111,7 @@ export class Renderer {
     if (audioLocked && ((tick / 40) | 0) % 2 === 0) Font.drawCentered(fb, 'TRYCK PÅ EN TANGENT FÖR LJUD', W / 2, 484, rgb(140, 200, 255), 2);
     if (error) Font.drawCentered(fb, 'NÄTVERKSFEL: ' + error.toUpperCase().slice(0, 60), W / 2, 404, rgb(255, 90, 80), 2);
 
-    // A little parade along the bottom.
-    const span = W + 80;
-    for (let k = 0; k < 6; k++) {
-      const x = ((tick + ((k * span) / 6) | 0) % span) - 40;
-      const art = (((tick / 8) | 0) + k) % 2 === 0 ? Sprites.walkA : Sprites.walkB;
-      fb.draw(art, x - 6, H - 36, this.palettes[k % 4]);
-    }
+    this.drawParade(tick, 6);
   }
 
   // ---- Game ----------------------------------------------------------------------------------
@@ -151,7 +166,22 @@ export class Renderer {
     }
   }
 
-  drawResults(w: GameWorld, names: (string | null)[], tick: number): void {
+  /** Draws a QR code with a white quiet zone and a green frame, at most `max` pixels wide; returns its size. */
+  private drawQR(qr: QRMatrix, left: number, top: number, max: number): number {
+    const fb = this.fb, quiet = 2;
+    const scale = Math.max(2, Math.min(8, Math.floor(max / (qr.size + quiet * 2))));
+    const box = (qr.size + quiet * 2) * scale;
+    fb.fillRect(left - 4, top - 4, box + 8, box + 8, GREEN);
+    fb.fillRect(left, top, box, box, WHITE);
+    for (let my = 0; my < qr.size; my++) {
+      for (let mx = 0; mx < qr.size; mx++) {
+        if (qr.bits[my * qr.size + mx]) fb.fillRect(left + (mx + quiet) * scale, top + (my + quiet) * scale, scale, scale, BLACK);
+      }
+    }
+    return box;
+  }
+
+  drawResults(w: GameWorld, names: (string | null)[], tick: number, qr: QRMatrix | null = null): void {
     const fb = this.fb, W = fb.width;
     this.drawWorld(w, names, false);
     fb.shadeRect(0, 0, fb.width, fb.height, 0.3);
@@ -177,6 +207,14 @@ export class Renderer {
     });
     const blink = ((tick / 30) | 0) % 2 === 0 ? rgb(255, 236, 140) : rgb(200, 180, 100);
     Font.drawCentered(fb, 'VÄRDEN TRYCKER NY RUNDA PÅ MOBILEN', W / 2, 472, blink, 2);
+    if (qr) {
+      // New players can scan in between rounds and join the next one.
+      const box = (qr.size + 4) * Math.max(2, Math.min(8, Math.floor(110 / (qr.size + 4))));
+      const left = W - 32 - box, top = fb.height - 40 - box;
+      this.drawQR(qr, left, top, 110);
+      Font.drawCentered(fb, 'NY SPELARE?', left + (box >> 1), top - 34, rgb(226, 214, 190), 2, SHADOW);
+      Font.drawCentered(fb, 'SKANNA HÄR', left + (box >> 1), top - 16, rgb(170, 160, 150), 1);
+    }
   }
 
   // ---- Pieces --------------------------------------------------------------------------------

@@ -8,6 +8,8 @@ import { dirname, join } from 'node:path';
 import { deflateSync } from 'node:zlib';
 import { Font, Framebuffer, PlayerColors, Sprites, rgb, zombiePalette, type Pixel } from '../core/gfx';
 import { makeBackground } from '../core/level';
+import { drawLogo, logoWidth } from '../core/logo';
+import { Renderer } from '../core/renderer';
 
 const root = join(dirname(process.argv[1]), '..');
 const GREEN = rgb(132, 214, 92);
@@ -72,16 +74,19 @@ function back(W: number, H: number, moonX: number): Framebuffer {
 
 /** The four zombies, one per player colour, walking toward the middle. */
 function zombies(fb: Framebuffer, cx: number, feetY: number, scale: number, gap: number): void {
-  const w = 6 * scale, total = 4 * w + 3 * gap;
+  const w = 12 * scale, total = 4 * w + 3 * gap;
   const pose = [Sprites.walkA, Sprites.walkB, Sprites.walkB, Sprites.walkA];
   for (let i = 0; i < 4; i++) {
     const x = Math.round(cx - total / 2 + i * (w + gap));
-    fb.draw(pose[i], x, feetY - 10 * scale, zombiePalette(PlayerColors.main[i]), i >= 2, scale);
+    fb.draw(pose[i], x, feetY - 20 * scale, zombiePalette(PlayerColors.main[i]), i >= 2, scale);
   }
 }
 
-function title(fb: Framebuffer, cx: number, y: number, scale: number, color: Pixel = GREEN): void {
-  Font.drawCentered(fb, 'ZOMBIINGS', cx, y, color, scale, SHADOW);
+/** The logo, as large as fits in `maxWidth`. */
+function title(fb: Framebuffer, cx: number, y: number, maxWidth: number): void {
+  let s = 1;
+  while (logoWidth(s + 1) <= maxWidth) s++;
+  drawLogo(fb, cx, y, s);
 }
 
 /** Flattens layers into one image (for the Top Shelf and the square icons). */
@@ -100,11 +105,11 @@ const info = { author: 'xcode', version: 1 };
 /** One layered icon: drawn at a base size, saved at the given scales (scale → PNG multiplier). */
 function imageStack(name: string, W: number, H: number, outputs: [string, number][]): void {
   const dir = join(brand, `${name}.imagestack`);
-  const b = back(W, H, W * 0.86);
+  const b = back(W, H, -1000); // no moon: the logo fills the top
   const m = new Framebuffer(W, H);
-  zombies(m, W / 2, Math.round(H * 0.86), Math.max(1, Math.round(H / 34)), Math.round(W / 22));
+  zombies(m, W / 2, Math.round(H * 0.88), Math.max(1, Math.round(H / 68)), Math.round(W / 22));
   const f = new Framebuffer(W, H);
-  title(f, W / 2, Math.round(H * 0.17), Math.max(1, Math.round(W / 90)));
+  title(f, W / 2, Math.round(H * 0.12), W * 0.86);
   const layers: [string, Framebuffer][] = [['Front', f], ['Middle', m], ['Back', b]];
   json(join(dir, 'Contents.json'), { info, layers: layers.map(([l]) => ({ filename: `${l}.imagestacklayer` })) });
   for (const [l, fb] of layers) {
@@ -123,10 +128,10 @@ function topShelf(name: string, W: number, H: number): void {
   const dir = join(brand, `${name}.imageset`);
   const b = back(W, H, W * 0.93);
   const z = new Framebuffer(W, H);
-  zombies(z, W / 2, Math.round(H * 0.9), 4, 18);
+  zombies(z, W / 2, Math.round(H * 0.92), 2, 18);
   const t = new Framebuffer(W, H);
-  title(t, W / 2, Math.round(H * 0.16), 6);
-  Font.drawCentered(t, 'UPP TILL FYRA SPELARE  -  MOBILEN ÄR HANDKONTROLLEN', W / 2, Math.round(H * 0.47), rgb(226, 214, 190), 1, SHADOW);
+  title(t, W / 2, Math.round(H * 0.12), 372);
+  Font.drawCentered(t, 'UPP TILL FYRA SPELARE  -  MOBILEN ÄR HANDKONTROLLEN', W / 2, Math.round(H * 0.5), rgb(226, 214, 190), 1, SHADOW);
   const img = flatten(b, z, t);
   savePNG(img, join(dir, 'topshelf.png'), 4, true);
   savePNG(img, join(dir, 'topshelf@2x.png'), 8, true);
@@ -154,6 +159,21 @@ imageStack('App Icon - App Store', 320, 192, [['1x', 4]]); // 1280x768
 topShelf('Top Shelf Image', 480, 180); // 1920x720 (@2x 3840x1440)
 topShelf('Top Shelf Image Wide', 580, 180); // 2320x720 (@2x 4640x1440)
 
+// Launch image: the splash screen's night sky without the logo, so the logo drops in seamlessly
+// when the game takes over.
+{
+  const fb = new Framebuffer(960, 540);
+  const r = new Renderer(fb);
+  r.drawSplash(-1000); // before any letter has appeared
+  const dir = join(xc, 'LaunchImage.imageset');
+  savePNG(fb, join(dir, 'launch.png'), 2, true);
+  savePNG(fb, join(dir, 'launch@2x.png'), 4, true);
+  json(join(dir, 'Contents.json'), {
+    images: [{ filename: 'launch.png', idiom: 'tv', scale: '1x' }, { filename: 'launch@2x.png', idiom: 'tv', scale: '2x' }],
+    info,
+  });
+}
+
 // ---- Web and phone -------------------------------------------------------------------------------
 
 /** A square icon: a zombie in front of the moon on a night sky. */
@@ -175,7 +195,7 @@ function square(): Framebuffer {
     }
   fb.fillRect(0, S - 4, S, 4, rgb(60, 150, 50));
   fb.fillRect(0, S - 4, S, 1, rgb(132, 214, 92));
-  fb.draw(Sprites.walkA, 5, S - 31, zombiePalette(PlayerColors.main[0]), false, 3);
+  fb.draw(Sprites.walkA, 4, S - 24, zombiePalette(PlayerColors.main[0]), false, 1);
   return fb;
 }
 const sq = square();
