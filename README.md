@@ -47,9 +47,12 @@ Grå sten går inte att gräva i. Testa utan mobiler på webben: **L** lägger t
 Ljudfilerna ligger i `assets/audio/` och används av båda versionerna. Saknas en fil blir det bara
 tyst där.
 
-- `sfx/<namn>.mp3`: ljudeffekterna, gjorda med ElevenLabs. Prompterna står i `assets/audio/sfx.json`.
-  Lägg `ELEVENLABS_API_KEY=...` i en `.env` i projektroten och kör `npm run sfx`, så skapas de ljud
-  som saknas. `npm run sfx -- --force explode` gör om ett ljud.
+- `sfx/<namn>.mp3`: ljudeffekterna, gjorda med ElevenLabs. Prompter, längder och ljudnivå (`level`,
+  medelnivå i dB) står i `assets/audio/sfx.json`. Med `ELEVENLABS_API_KEY` i miljön eller i en `.env`
+  i projektroten skapar `npm run sfx` de ljud som saknas, och `npm run sfx -- --force explode` gör
+  om ett ljud. ElevenLabs original sparas i `sfx-raw/`, och spelets filer görs från dem med jämnade
+  nivåer (det kräver ffmpeg). `npm run sfx -- --levels` justerar bara nivåerna igen, utan att anropa
+  ElevenLabs.
 - `sfx/win.mp3`: vinstjingeln, från Suno.
 - `music/lobby.mp3` och `music/game.mp3`: musiken, från Suno. Den loopar och tonas över vid byte.
 
