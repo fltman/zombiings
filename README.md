@@ -4,6 +4,17 @@ Ett partyspel för upp till fyra spelare på samma skärm. Varje spelare leder s
 sin krypta till hjärnfabriken längst ner på banan genom att ge enskilda zombier förmågor. Mobilerna
 är handkontroller: man skannar QR-koden på TV:n och spelar i webbläsaren, ingen app behövs.
 
+![Zombiings](docs/screenshots/splash.png)
+
+| | |
+|---|---|
+| ![Lobbyn: skanna QR-koden med mobilen](docs/screenshots/lobby.png) | ![En runda med fyra spelare](docs/screenshots/spel.png) |
+| **Lobbyn.** Skanna QR-koden med mobilen för att vara med. | **En runda.** Fyra horder på väg mot hjärnfabriken. |
+| ![Mobilen som handkontroll bredvid TV-bilden](docs/screenshots/mobilen.png) | ![Närbild vid hjärnfabriken](docs/screenshots/narbild.png) |
+| **Mobilen.** Dra över rutnätet för att välja en zombie och tryck på en förmåga. | **Närbild.** Grävare, broar och svepningar vid fabriken. |
+| ![Resultatet efter en runda](docs/screenshots/resultat.png) | |
+| **Resultatet.** Nya spelare kan skanna koden i hörnet. | |
+
 ## Spela
 
 **Webbversionen** (en dator kopplad till TV:n):
@@ -96,3 +107,11 @@ och skriptet letar själv fram bra ögonblick för varje förmåga och zoomar in
 bredvid TV-bilden (skärmdumpar av den riktiga mobilsidan från Chrome). Ljudet är spelets egna
 effekter, Suno-musiken och en svensk speaker från ElevenLabs (Eleven v4), som skapas med
 `npm run video:vo` (behöver `ELEVENLABS_API_KEY`). Manuset finns i `tools/video-vo.mjs`.
+
+Skärmdumparna ovan görs om med `npm run screenshots` (`docs/screenshots/`). Bilden med mobilen
+är en bildruta ur produktvideon.
+
+## Licens
+
+Koden och pixelgrafiken: [MIT](LICENSE). Ljudfilerna i `assets/audio` är gjorda med Suno (musik)
+och ElevenLabs (ljudeffekter) och omfattas av de tjänsternas villkor, inte av MIT-licensen.

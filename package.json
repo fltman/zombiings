@@ -12,7 +12,8 @@
     "sfx": "node tools/make-sfx.mjs",
     "icon": "esbuild tools/icon.ts --bundle --platform=node --format=esm --outfile=dist/icon.mjs --log-level=warning && node dist/icon.mjs",
     "video": "esbuild tools/video/make.ts --bundle --platform=node --format=esm --log-level=warning --outfile=dist/video/make.mjs && node dist/video/make.mjs",
-    "video:vo": "node tools/video-vo.mjs"
+    "video:vo": "node tools/video-vo.mjs",
+    "screenshots": "esbuild tools/video/screenshots.ts --bundle --platform=node --format=esm --log-level=warning --outfile=dist/screenshots.mjs && node dist/screenshots.mjs"
   },
   "dependencies": {
     "qrcode-generator": "^2.0.4",
